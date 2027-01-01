@@ -13,7 +13,46 @@ unset($_SESSION['toast']);
     top: 24px;
     right: 24px;
     z-index: 9999;
-    animation: toastSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    max-width: calc(100vw - 48px);
+    animation: toastSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.toast-container.toast-hiding {
+    animation: toastSlideOut 0.3s cubic-bezier(0.4, 0, 1, 1) forwards;
+    pointer-events: none;
+}
+
+@keyframes toastSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateX(36px) scale(0.96);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes toastSlideOut {
+    0% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(28px) scale(0.96);
+    }
+}
+
+@keyframes toastProgress {
+    from { width: 100%; }
+    to { width: 0%; }
+}
+
+@keyframes toastIconPop {
+    0% { transform: scale(0.6); opacity: 0; }
+    65% { transform: scale(1.12); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
 }
 
 .toast-card {
@@ -22,66 +61,91 @@ unset($_SESSION['toast']);
     gap: 14px;
     min-width: 320px;
     max-width: 440px;
-    padding: 16px 20px;
-    background: rgba(15, 23, 42, 0.95);
-    backdrop-filter: blur(12px);
+    width: 100%;
+    box-sizing: border-box;
+    padding: 15px 18px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.94));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     color: #ffffff;
-    border-radius: 14px;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 22px 45px -10px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.12);
     position: relative;
     overflow: hidden;
 }
 
+.toast-card:hover .toast-progress {
+    animation-play-state: paused;
+}
+
 .toast-success { border-left: 4px solid #10b981; }
-.toast-success .toast-icon { color: #10b981; background: rgba(16, 185, 129, 0.15); }
+.toast-success .toast-icon { color: #10b981; background: rgba(16, 185, 129, 0.16); box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.25); }
+.toast-success .toast-progress { background: linear-gradient(90deg, #10b981, #34d399); }
 
 .toast-error { border-left: 4px solid #ef4444; }
-.toast-error .toast-icon { color: #ef4444; background: rgba(239, 68, 68, 0.15); }
+.toast-error .toast-icon { color: #ef4444; background: rgba(239, 68, 68, 0.16); box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.25); }
+.toast-error .toast-progress { background: linear-gradient(90deg, #ef4444, #f87171); }
 
 .toast-warning { border-left: 4px solid #f59e0b; }
-.toast-warning .toast-icon { color: #f59e0b; background: rgba(245, 158, 11, 0.15); }
+.toast-warning .toast-icon { color: #f59e0b; background: rgba(245, 158, 11, 0.16); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25); }
+.toast-warning .toast-progress { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
 
 .toast-info { border-left: 4px solid #3b82f6; }
-.toast-info .toast-icon { color: #3b82f6; background: rgba(59, 130, 246, 0.15); }
+.toast-info .toast-icon { color: #3b82f6; background: rgba(59, 130, 246, 0.16); box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.25); }
+.toast-info .toast-progress { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
 
 .toast-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
     flex-shrink: 0;
+    animation: toastIconPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
 }
 
 .toast-content {
     flex: 1;
+    min-width: 0;
 }
 
 .toast-title {
     font-size: 14px;
     font-weight: 700;
     margin-bottom: 2px;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.2px;
 }
 
 .toast-msg {
     font-size: 13px;
     color: #cbd5e1;
-    line-height: 1.4;
+    line-height: 1.45;
+    word-wrap: break-word;
 }
 
 .toast-close {
-    background: none;
+    background: rgba(255, 255, 255, 0.06);
     border: none;
     color: #94a3b8;
-    font-size: 22px;
+    font-size: 18px;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     line-height: 1;
     padding: 0;
-    transition: color 0.2s;
+    flex-shrink: 0;
+    transition: background 0.2s, color 0.2s, transform 0.15s;
 }
-.toast-close:hover { color: #fff; }
+.toast-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    transform: scale(1.06);
+}
 
 .toast-progress {
     position: absolute;
@@ -91,6 +155,47 @@ unset($_SESSION['toast']);
     width: 100%;
     background: linear-gradient(90deg, #6366f1, #a855f7);
     animation: toastProgress 4s linear forwards;
+}
+
+@media (max-width: 600px) {
+    .toast-container {
+        top: max(12px, env(safe-area-inset-top));
+        left: 12px;
+        right: 12px;
+        max-width: none;
+        animation: toastSlideInMobile 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .toast-container.toast-hiding {
+        animation: toastSlideOutMobile 0.25s ease forwards;
+    }
+    .toast-card {
+        min-width: 0;
+        max-width: 100%;
+        padding: 13px 14px;
+        gap: 12px;
+        border-radius: 14px;
+    }
+    .toast-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+    }
+    .toast-title {
+        font-size: 13.5px;
+    }
+    .toast-msg {
+        font-size: 12.5px;
+    }
+}
+
+@keyframes toastSlideInMobile {
+    0% { opacity: 0; transform: translateY(-20px) scale(0.97); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toastSlideOutMobile {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-16px) scale(0.97); }
 }
 
 /* Custom Modal Styles for Signout confirmation */
@@ -243,10 +348,8 @@ let pendingLogoutUrl = '';
 
 function closeToast() {
     const toast = document.getElementById('toast-container');
-    if (toast) {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-10px)';
-        toast.style.transition = 'all 0.3s ease';
+    if (toast && !toast.classList.contains('toast-hiding')) {
+        toast.classList.add('toast-hiding');
         setTimeout(() => toast.remove(), 300);
     }
 }

@@ -148,9 +148,24 @@ require_once __DIR__ . '/../includes/header.php';
 .ntf-feed {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    max-width: 900px;
+    gap: 16px;
+    width: 100%;
     margin: 0 auto;
+}
+.ntf-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+@media (max-width: 1100px) {
+    .ntf-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 640px) {
+    .ntf-grid {
+        grid-template-columns: 1fr;
+    }
 }
 .ntf-card {
     background: #ffffff;
@@ -262,6 +277,7 @@ require_once __DIR__ . '/../includes/header.php';
             <p style="margin: 0; font-size: 13.5px;">You're all caught up! Check back later for fresh updates.</p>
         </div>
     <?php else: ?>
+        <div class="ntf-grid">
         <?php foreach ($notifications as $n): 
             $isUnread = !$n['is_read'];
         ?>
@@ -289,6 +305,7 @@ require_once __DIR__ . '/../includes/header.php';
                 <?php endif; ?>
             </div>
         <?php endforeach; ?>
+        </div>
     <?php endif; ?>
 </div>
 

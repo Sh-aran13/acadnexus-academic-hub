@@ -12,6 +12,11 @@ class FileService {
             'extensions' => ['jpg', 'jpeg', 'png', 'webp'],
             'mimes'      => ['image/jpeg', 'image/png', 'image/webp']
         ],
+        'syllabus' => [
+            'max_size'   => 26214400, // 25 MB
+            'extensions' => ['pdf'],
+            'mimes'      => ['application/pdf']
+        ],
         'material' => [
             'max_size'   => 26214400, // 25 MB
             'extensions' => ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'xls', 'xlsx', 'txt', 'zip'],

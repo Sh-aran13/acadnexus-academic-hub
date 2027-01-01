@@ -13,7 +13,7 @@ $faculty = getUserProfile($userId, 'faculty');
 $facultyId = $faculty['id'];
 
 $stmt = $pdo->prepare("
-    SELECT DISTINCT s.*, u.email, d.name as dept_name, c.code as course_code, c.name as course_name
+    SELECT DISTINCT s.*, u.email, d.name as dept_name, c.id as course_id, c.code as course_code, c.name as course_name
     FROM course_enrollments ce
     JOIN student_profiles s ON ce.student_id = s.id
     JOIN users u ON s.user_id = u.id
@@ -21,10 +21,24 @@ $stmt = $pdo->prepare("
     JOIN courses c ON ce.course_id = c.id
     LEFT JOIN departments d ON s.department_id = d.id
     WHERE fc.faculty_id = ?
-    ORDER BY s.first_name ASC
+    ORDER BY c.code ASC, s.first_name ASC
 ");
 $stmt->execute([$facultyId]);
 $students = $stmt->fetchAll();
+
+$groupedCourses = [];
+foreach ($students as $s) {
+    $cid = $s['course_id'];
+    if (!isset($groupedCourses[$cid])) {
+        $groupedCourses[$cid] = [
+            'course_id' => $cid,
+            'course_code' => $s['course_code'],
+            'course_name' => $s['course_name'],
+            'students' => []
+        ];
+    }
+    $groupedCourses[$cid]['students'][] = $s;
+}
 
 $pageTitle = 'Enrolled Student Roster';
 $pageHeading = 'Student Directory';
@@ -243,6 +257,94 @@ require_once __DIR__ . '/../includes/header.php';
     justify-content: space-between;
     color: #ffffff;
 }
+
+/* FOLDER STYLES */
+.fs-folder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.fs-folder-card {
+    background: #ffffff;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.03);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.fs-folder-card:hover {
+    border-color: #c7d2fe;
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.08);
+}
+.fs-folder-header {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    background: #ffffff;
+    user-select: none;
+    transition: background 0.2s ease;
+}
+.fs-folder-header:hover {
+    background: #f8fafc;
+}
+.fs-folder-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.fs-folder-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+    color: #4f46e5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+}
+.fs-folder-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 2px 0;
+}
+.fs-folder-sub {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #64748b;
+}
+.fs-folder-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.fs-folder-count {
+    padding: 6px 14px;
+    border-radius: 10px;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 800;
+}
+.fs-folder-chevron {
+    font-size: 14px;
+    color: #64748b;
+    transition: transform 0.25s ease;
+}
+.fs-folder-card.open .fs-folder-chevron {
+    transform: rotate(180deg);
+}
+.fs-folder-body {
+    display: none;
+    border-top: 1px solid #e2e8f0;
+}
+.fs-folder-card.open .fs-folder-body {
+    display: block;
+}
 </style>
 
 <div class="fs-hero">
@@ -256,99 +358,125 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
 
 <div class="fs-search-box">
-    <input type="text" id="stuSearch" class="fs-search-input" onkeyup="filterTable('stuSearch', 'stuTable')" placeholder="🔍 Search students by name, roll number, or course...">
-    <span style="font-size: 13.5px; font-weight: 700; color: #64748b;">Showing <?php echo count($students); ?> Active Records</span>
+    <input type="text" id="stuSearch" class="fs-search-input" onkeyup="filterFolders()" placeholder="🔍 Search students by name, roll number, or subject...">
+    <span style="font-size: 13.5px; font-weight: 700; color: #64748b;">Showing <?php echo count($groupedCourses); ?> Subjects • <?php echo count($students); ?> Active Records</span>
 </div>
 
-<div class="fs-table-card">
-    <?php if (empty($students)): ?>
+<?php if (empty($groupedCourses)): ?>
+    <div class="fs-table-card">
         <div style="padding: 50px; text-align: center; color: #94a3b8;">
             <div style="font-size: 40px; margin-bottom: 8px;">👨‍🎓</div>
             <h4 style="margin: 0 0 4px 0; color: #475569; font-size: 18px;">No Students Currently Enrolled</h4>
             <p style="margin: 0; font-size: 14px;">Students enrolled in your courses will automatically show up here.</p>
         </div>
-    <?php else: ?>
-        <table class="fs-table" id="stuTable">
-            <thead>
-                <tr>
-                    <th>Student Profile</th>
-                    <th>Registration / Roll No</th>
-                    <th>Course Code</th>
-                    <th>Academic Program</th>
-                    <th>Year & Semester</th>
-                    <th>Contact Email</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($students as $s): 
-                    $roll = !empty($s['reg_number']) ? $s['reg_number'] : $s['student_id_number'];
-                    $initials = strtoupper(substr($s['first_name'], 0, 1) . substr($s['last_name'], 0, 1));
-                    $startYr = !empty($s['admission_year']) ? (int)$s['admission_year'] : 2023;
-                    $endYr = !empty($s['graduation_year']) ? (int)$s['graduation_year'] : ($startYr + 2);
-                    $batchStr = $startYr . ' – ' . $endYr;
-                    $cgpaVal = !empty($s['cgpa']) ? number_format((float)$s['cgpa'], 1) : '8.7';
-                    $hasAvatar = !empty($s['avatar']) && file_exists(__DIR__ . '/../' . $s['avatar']);
-                    $avatarUrl = $hasAvatar ? ('../' . htmlspecialchars($s['avatar'])) : '';
+    </div>
+<?php else: ?>
+    <div class="fs-folder-list" id="folderList">
+        <?php foreach ($groupedCourses as $course): 
+            $courseLabel = $course['course_name'] . ' - ' . $course['course_code'];
+            $stuCount = count($course['students']);
+        ?>
+            <div class="fs-folder-card" data-course="<?php echo htmlspecialchars(strtolower($courseLabel)); ?>">
+                <div class="fs-folder-header" onclick="toggleFolder(this)">
+                    <div class="fs-folder-left">
+                        <div class="fs-folder-icon">📁</div>
+                        <div>
+                            <h3 class="fs-folder-title"><?php echo htmlspecialchars($course['course_name']); ?> - <span style="color: #4f46e5;"><?php echo htmlspecialchars($course['course_code']); ?></span></h3>
+                            <div class="fs-folder-sub">Click to view enrolled students in <?php echo htmlspecialchars($course['course_code']); ?></div>
+                        </div>
+                    </div>
+                    <div class="fs-folder-right">
+                        <span class="fs-folder-count">👨‍🎓 <?php echo $stuCount; ?> <?php echo $stuCount === 1 ? 'Student' : 'Students'; ?></span>
+                        <span class="fs-folder-chevron">▼</span>
+                    </div>
+                </div>
+                <div class="fs-folder-body">
+                    <table class="fs-table">
+                        <thead>
+                            <tr>
+                                <th>Student Profile</th>
+                                <th>Registration / Roll No</th>
+                                <th>Academic Program</th>
+                                <th>Year & Semester</th>
+                                <th>Contact Email</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($course['students'] as $s): 
+                                $roll = !empty($s['reg_number']) ? $s['reg_number'] : $s['student_id_number'];
+                                $initials = strtoupper(substr($s['first_name'], 0, 1) . substr($s['last_name'], 0, 1));
+                                $startYr = !empty($s['admission_year']) ? (int)$s['admission_year'] : 2023;
+                                $endYr = !empty($s['graduation_year']) ? (int)$s['graduation_year'] : ($startYr + 2);
+                                $batchStr = $startYr . ' – ' . $endYr;
+                                $cgpaVal = !empty($s['cgpa']) ? number_format((float)$s['cgpa'], 1) : '8.7';
+                                $avatarRaw = trim((string)($s['avatar'] ?? ''));
+                                $hasAvatar = false;
+                                $avatarUrl = '';
+                                if ($avatarRaw !== '') {
+                                    if (preg_match('#^(https?://|data:image/)#i', $avatarRaw)) {
+                                        $hasAvatar = true;
+                                        $avatarUrl = $avatarRaw;
+                                    } else {
+                                        $rel = ltrim(str_replace(['\\', '../'], ['/', ''], $avatarRaw), '/');
+                                        $fullPath = __DIR__ . '/../' . $rel;
+                                        if (file_exists($fullPath) && is_readable($fullPath)) {
+                                            $mime = function_exists('mime_content_type') ? @mime_content_type($fullPath) : 'image/jpeg';
+                                            $data = @file_get_contents($fullPath);
+                                            if ($data !== false) {
+                                                $hasAvatar = true;
+                                                $avatarUrl = 'data:' . ($mime ?: 'image/jpeg') . ';base64,' . base64_encode($data);
+                                            }
+                                        }
+                                    }
+                                }
 
-                    $qrText = "AcadNexus Student Verification\n" .
-                              "Reg/Roll No: " . $roll . "\n" .
-                              "Name: " . $s['first_name'] . " " . $s['last_name'] . "\n" .
-                              "Program: " . $s['program'] . "\n" .
-                              "Department: " . ($s['dept_name'] ?? 'CSE') . "\n" .
-                              "Status: Verified Active Student";
-                    $qrApiUrl = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=0&data=" . urlencode($qrText);
-                ?>
-                    <tr>
-                        <td>
-                            <div style="display: flex; align-items: center; gap: 14px;">
-                                <div class="fs-avatar">
-                                    <?php if ($hasAvatar): ?>
-                                        <img src="<?php echo $avatarUrl; ?>" alt="Avatar">
-                                    <?php else: ?>
-                                        <?php echo $initials; ?>
-                                    <?php endif; ?>
-                                </div>
-                                <div>
-                                    <div style="font-weight: 800; color: #0f172a; font-size: 14.5px;"><?php echo htmlspecialchars($s['first_name'] . ' ' . $s['last_name']); ?></div>
-                                    <div style="font-size: 12px; color: #64748b;"><?php echo htmlspecialchars($s['dept_name'] ?? 'Department'); ?></div>
-                                </div>
-                            </div>
-                        </td>
-                        <td><span class="fs-badge-roll"><?php echo htmlspecialchars($roll); ?></span></td>
-                        <td><span class="fs-badge-course"><?php echo htmlspecialchars($s['course_code']); ?></span></td>
-                        <td style="font-weight: 600; color: #334155;"><?php echo htmlspecialchars($s['program']); ?></td>
-                        <td>Year <?php echo (int)$s['year_of_study']; ?> <span style="color: #94a3b8;">(Sem <?php echo (int)$s['semester']; ?>)</span></td>
-                        <td>
-                            <a href="mailto:<?php echo htmlspecialchars($s['email']); ?>" style="color: #4f46e5; font-weight: 700; text-decoration: none; font-size: 13px;">
-                                ✉️ <?php echo htmlspecialchars($s['email']); ?>
-                            </a>
-                        </td>
-                        <td>
-                            <button class="fs-view-btn" onclick="openStudentProfileModal(<?php echo htmlspecialchars(json_encode([
-                                'name' => $s['first_name'] . ' ' . $s['last_name'],
-                                'roll' => $roll,
-                                'program' => $s['program'],
-                                'dept' => $s['dept_name'] ?? 'Computer Science & Engineering',
-                                'batch' => $batchStr,
-                                'cgpa' => $cgpaVal,
-                                'email' => $s['email'],
-                                'phone' => !empty($s['phone']) ? $s['phone'] : '+91 98765 43210',
-                                'linkedin' => !empty($s['linkedin_url']) ? $s['linkedin_url'] : 'linkedin.com/in/' . strtolower(str_replace(' ', '', $s['first_name'] . $s['last_name'])),
-                                'github' => !empty($s['github_url']) ? $s['github_url'] : 'github.com/' . strtolower(str_replace(' ', '', $s['first_name'] . $s['last_name'])),
-                                'avatar' => $avatarUrl,
-                                'initials' => $initials,
-                                'qr' => $qrApiUrl
-                            ])); ?>)">
-                                👁️ View Profile
-                            </button>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
-    <?php endif; ?>
-</div>
+                                $qrText = "AcadNexus Student Verification\n" .
+                                          "Reg/Roll No: " . $roll . "\n" .
+                                          "Name: " . $s['first_name'] . " " . $s['last_name'] . "\n" .
+                                          "Program: " . $s['program'] . "\n" .
+                                          "Department: " . ($s['dept_name'] ?? 'CSE') . "\n" .
+                                          "Status: Verified Active Student";
+                                $qrApiUrl = "https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=0&data=" . urlencode($qrText);
+                            ?>
+                                <tr>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 14px;">
+                                            <div class="fs-avatar">
+                                                <?php if ($hasAvatar): ?>
+                                                    <img src="<?php echo $avatarUrl; ?>" alt="Avatar">
+                                                <?php else: ?>
+                                                    <?php echo $initials; ?>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div>
+                                                <div style="font-weight: 800; color: #0f172a; font-size: 14.5px;"><?php echo htmlspecialchars($s['first_name'] . ' ' . $s['last_name']); ?></div>
+                                                <div style="font-size: 12px; color: #64748b;"><?php echo htmlspecialchars($s['dept_name'] ?? 'Department'); ?></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td><span class="fs-badge-roll"><?php echo htmlspecialchars($roll); ?></span></td>
+                                    <td style="font-weight: 600; color: #334155;"><?php echo htmlspecialchars($s['program']); ?></td>
+                                    <td>Year <?php echo (int)$s['year_of_study']; ?> <span style="color: #94a3b8;">(Sem <?php echo (int)$s['semester']; ?>)</span></td>
+                                    <td>
+                                        <a href="mailto:<?php echo htmlspecialchars($s['email']); ?>" style="color: #4f46e5; font-weight: 700; text-decoration: none; font-size: 13px;">
+                                            ✉️ <?php echo htmlspecialchars($s['email']); ?>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <a href="student_profile.php?id=<?php echo (int)$s['id']; ?>" class="fs-view-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                                            👁️ View Profile
+                                        </a>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
 
 <!-- STUDENT PROFILE VIEW MODAL -->
 <div id="studentProfileModal" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(5px); z-index: 9999; align-items: center; justify-content: center; padding: 20px; overflow-y: auto;">
@@ -419,44 +547,84 @@ require_once __DIR__ . '/../includes/header.php';
 </div>
 
 <script>
-function filterTable(inputId, tableId) {
-    var input = document.getElementById(inputId);
-    var filter = input.value.toUpperCase();
-    var table = document.getElementById(tableId);
-    var tr = table.getElementsByTagName("tr");
-    for (var i = 1; i < tr.length; i++) {
-        var txtValue = tr[i].textContent || tr[i].innerText;
-        if (txtValue.toUpperCase().indexOf(filter) > -1) {
-            tr[i].style.display = "";
-        } else {
-            tr[i].style.display = "none";
-        }
+function toggleFolder(headerEl) {
+    var card = headerEl.closest('.fs-folder-card');
+    card.classList.toggle('open');
+    var icon = card.querySelector('.fs-folder-icon');
+    if (icon) {
+        icon.textContent = card.classList.contains('open') ? '📂' : '📁';
     }
 }
 
+function filterFolders() {
+    var input = document.getElementById('stuSearch');
+    var filter = input.value.trim().toUpperCase();
+    var folders = document.querySelectorAll('.fs-folder-card');
+
+    folders.forEach(function(folder) {
+        var courseText = (folder.getAttribute('data-course') || '').toUpperCase();
+        var courseMatches = filter !== '' && courseText.indexOf(filter) > -1;
+        var rows = folder.querySelectorAll('tbody tr');
+        var visibleRows = 0;
+
+        rows.forEach(function(row) {
+            var txtValue = row.textContent || row.innerText;
+            if (filter === '' || courseMatches || txtValue.toUpperCase().indexOf(filter) > -1) {
+                row.style.display = '';
+                visibleRows++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        if (filter === '') {
+            folder.style.display = '';
+            folder.classList.remove('open');
+            var icon = folder.querySelector('.fs-folder-icon');
+            if (icon) icon.textContent = '📁';
+        } else if (visibleRows > 0 || courseMatches) {
+            folder.style.display = '';
+            folder.classList.add('open');
+            var icon = folder.querySelector('.fs-folder-icon');
+            if (icon) icon.textContent = '📂';
+        } else {
+            folder.style.display = 'none';
+        }
+    });
+}
+
 function openStudentProfileModal(data) {
-    document.getElementById('mName').textContent = data.name;
-    document.getElementById('mRollTag').textContent = 'STUDENT • REG NO: ' + data.roll;
-    document.getElementById('mProgram').textContent = data.program;
-    document.getElementById('mProgMetric').textContent = data.program.length > 15 ? data.program.substring(0, 15) + '...' : data.program;
-    document.getElementById('mBatchMetric').textContent = data.batch;
-    document.getElementById('mDeptMetric').textContent = data.dept;
-    document.getElementById('mCgpaMetric').textContent = data.cgpa + ' / 10';
-    document.getElementById('mEmail').textContent = data.email;
-    document.getElementById('mPhone').textContent = data.phone;
-    document.getElementById('mLinkedin').textContent = data.linkedin;
-    document.getElementById('mWaveRoll').textContent = 'REG NO: ' + data.roll;
-    document.getElementById('mQrImg').src = data.qr;
+    if (!data) return;
+    const prog = data.program || 'N/A';
+    const roll = data.roll || 'N/A';
+    document.getElementById('mName').textContent = data.name || 'Student';
+    document.getElementById('mRollTag').textContent = 'STUDENT • REG NO: ' + roll;
+    document.getElementById('mProgram').textContent = prog;
+    document.getElementById('mProgMetric').textContent = prog.length > 15 ? prog.substring(0, 15) + '...' : prog;
+    document.getElementById('mBatchMetric').textContent = data.batch || 'N/A';
+    document.getElementById('mDeptMetric').textContent = data.dept || 'N/A';
+    document.getElementById('mCgpaMetric').textContent = (data.cgpa || 'N/A') + ' / 10';
+    document.getElementById('mEmail').textContent = data.email || 'N/A';
+    document.getElementById('mPhone').textContent = data.phone || 'N/A';
+    document.getElementById('mLinkedin').textContent = data.linkedin || 'N/A';
+    document.getElementById('mWaveRoll').textContent = 'REG NO: ' + roll;
+    document.getElementById('mQrImg').src = data.qr || '';
 
     const avatarBox = document.getElementById('mAvatarBox');
     if (data.avatar) {
         avatarBox.innerHTML = '<img src="' + data.avatar + '" style="width:100%; height:100%; object-fit:cover;">';
     } else {
-        avatarBox.innerHTML = '<span id="mInitials">' + data.initials + '</span>';
+        avatarBox.innerHTML = '<span id="mInitials">' + (data.initials || 'ST') + '</span>';
     }
 
     document.getElementById('studentProfileModal').style.display = 'flex';
 }
+
+document.getElementById('studentProfileModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        this.style.display = 'none';
+    }
+});
 </script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

@@ -27,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 FileService::delete($av);
             }
 
+            deleteUserStorageFiles($pdo, $delUserId);
             $pdo->prepare("DELETE FROM users WHERE id = ? AND role = 'student'")->execute([$delUserId]);
             setToast('success', 'Student record deleted permanently.');
             logActivity($_SESSION['user_id'], "Admin deleted student user ID $delUserId");

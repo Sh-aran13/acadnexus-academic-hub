@@ -165,9 +165,14 @@ require_once __DIR__ . '/../includes/header.php';
 }
 
 .anc-feed {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
     gap: 18px;
+}
+@media (max-width: 768px) {
+    .anc-feed {
+        grid-template-columns: 1fr;
+    }
 }
 .anc-card {
     background: #ffffff;

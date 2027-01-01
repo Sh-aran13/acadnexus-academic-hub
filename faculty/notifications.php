@@ -65,6 +65,21 @@ require_once __DIR__ . '/../includes/header.php';
     background: #e2e8f0;
     color: #0f172a;
 }
+.fnotif-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+@media (max-width: 1100px) {
+    .fnotif-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+@media (max-width: 640px) {
+    .fnotif-grid {
+        grid-template-columns: 1fr;
+    }
+}
 
 .fnotif-item {
     background: #ffffff;
@@ -100,15 +115,17 @@ require_once __DIR__ . '/../includes/header.php';
                 <p style="margin: 0; font-size: 14px;">No new notifications in your inbox.</p>
             </div>
         <?php else: ?>
+            <div class="fnotif-grid">
             <?php foreach ($notifications as $n): ?>
-                <div class="fnotif-item <?php echo !$n['is_read'] ? 'fnotif-item-unread' : ''; ?>">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+                <div class="fnotif-item <?php echo !$n['is_read'] ? 'fnotif-item-unread' : ''; ?>" style="margin-bottom: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px;">
                         <h4 style="font-size: 16px; font-weight: 800; color: #0f172a; margin: 0;"><?php echo htmlspecialchars($n['title']); ?></h4>
-                        <span style="font-size: 12px; font-weight: 600; color: #64748b;"><?php echo date('M d, H:i', strtotime($n['created_at'])); ?></span>
+                        <span style="font-size: 12px; font-weight: 600; color: #64748b; white-space: nowrap;"><?php echo date('M d, H:i', strtotime($n['created_at'])); ?></span>
                     </div>
                     <p style="font-size: 14px; color: #334155; line-height: 1.5; margin: 0;"><?php echo htmlspecialchars($n['message']); ?></p>
                 </div>
             <?php endforeach; ?>
+            </div>
         <?php endif; ?>
     </div>
 </div>

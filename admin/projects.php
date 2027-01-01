@@ -23,10 +23,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             setToast('error', 'Please fill in all required project fields and select a faculty mentor.');
         } else {
             try {
-                // Insert project assigned to faculty advisor
+                // Insert project assigned to faculty advisor (Approved so faculty can view & manage immediately)
                 $stmt = $pdo->prepare("
                     INSERT INTO projects (title, description, technologies, faculty_advisor_id, status, progress_percent)
-                    VALUES (?, ?, ?, ?, 'Proposed', 0)
+                    VALUES (?, ?, ?, ?, 'Approved', 0)
                 ");
                 $stmt->execute([$title, $description, $technologies, $facultyAdvisorId]);
                 $projId = $pdo->lastInsertId();
@@ -67,6 +67,88 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 exit();
             } catch (Exception $e) {
                 setToast('error', 'Failed to reassign faculty: ' . $e->getMessage());
+            }
+        }
+    } elseif ($_POST['action'] === 'approve_proposal') {
+        $projId = (int)($_POST['project_id'] ?? 0);
+        $facultyAdvisorId = (int)($_POST['faculty_advisor_id'] ?? 0);
+
+        if ($projId <= 0 || $facultyAdvisorId <= 0) {
+            setToast('error', 'Please select a faculty advisor to approve and assign this proposal.');
+        } else {
+            try {
+                $upd = $pdo->prepare("UPDATE projects SET status = 'Approved', faculty_advisor_id = ? WHERE id = ?");
+                $upd->execute([$facultyAdvisorId, $projId]);
+
+                $pStmt = $pdo->prepare("SELECT title, student_id FROM projects WHERE id = ?");
+                $pStmt->execute([$projId]);
+                $proj = $pStmt->fetch();
+                $projTitle = $proj['title'] ?? 'Project Proposal';
+
+                // Notify Faculty Advisor
+                $facUserStmt = $pdo->prepare("SELECT user_id FROM faculty_profiles WHERE id = ?");
+                $facUserStmt->execute([$facultyAdvisorId]);
+                $fac = $facUserStmt->fetch();
+                if ($fac) {
+                    $nStmt = $pdo->prepare("INSERT INTO notifications (user_id, title, message, link) VALUES (?, ?, ?, 'faculty/projects.php')");
+                    $nStmt->execute([
+                        $fac['user_id'],
+                        "Approved Project Assigned by Admin",
+                        "Admin approved '$projTitle' and assigned you as the faculty advisor. You can now view it and create a team."
+                    ]);
+                }
+
+                // Notify Student Proposer
+                if (!empty($proj['student_id'])) {
+                    $stuUserStmt = $pdo->prepare("SELECT user_id FROM student_profiles WHERE id = ?");
+                    $stuUserStmt->execute([$proj['student_id']]);
+                    $stu = $stuUserStmt->fetch();
+                    if ($stu) {
+                        $nStmt = $pdo->prepare("INSERT INTO notifications (user_id, title, message, link) VALUES (?, ?, ?, 'student/projects.php')");
+                        $nStmt->execute([
+                            $stu['user_id'],
+                            "Project Proposal Approved",
+                            "Your project proposal '$projTitle' has been approved by Admin and assigned to a faculty advisor."
+                        ]);
+                    }
+                }
+
+                setToast('success', "Proposal '$projTitle' approved and assigned to faculty advisor.");
+                logActivity($userId, "Admin approved proposal ID $projId and assigned faculty ID $facultyAdvisorId");
+                header("Location: projects.php");
+                exit();
+            } catch (Exception $e) {
+                setToast('error', 'Failed to approve proposal: ' . $e->getMessage());
+            }
+        }
+    } elseif ($_POST['action'] === 'reject_proposal') {
+        $projId = (int)($_POST['project_id'] ?? 0);
+        if ($projId > 0) {
+            try {
+                $upd = $pdo->prepare("UPDATE projects SET status = 'Rejected' WHERE id = ?");
+                $upd->execute([$projId]);
+                setToast('success', 'Project proposal rejected.');
+                logActivity($userId, "Admin rejected proposal ID $projId");
+                header("Location: projects.php");
+                exit();
+            } catch (Exception $e) {
+                setToast('error', 'Failed to reject proposal: ' . $e->getMessage());
+            }
+        }
+    } elseif ($_POST['action'] === 'delete_project') {
+        $projId = (int)($_POST['project_id'] ?? 0);
+
+        if ($projId > 0) {
+            try {
+                $del = $pdo->prepare("DELETE FROM projects WHERE id = ?");
+                $del->execute([$projId]);
+
+                setToast('success', 'Project deleted from the application.');
+                logActivity($userId, "Admin deleted project ID $projId");
+                header("Location: projects.php");
+                exit();
+            } catch (Exception $e) {
+                setToast('error', 'Failed to delete project: ' . $e->getMessage());
             }
         }
     }
@@ -216,6 +298,134 @@ require_once __DIR__ . '/../includes/header.php';
 .apro-table tr:last-child td {
     border-bottom: none;
 }
+
+/* Delete Confirmation Modal */
+.apro-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+.apro-modal-overlay.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+.apro-modal {
+    background: #ffffff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 440px;
+    padding: 28px;
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(226, 232, 240, 0.8);
+    transform: scale(0.94) translateY(10px);
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    text-align: center;
+}
+.apro-modal-overlay.is-open .apro-modal {
+    transform: scale(1) translateY(0);
+}
+.apro-modal-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 16px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fee2e2, #fecaca);
+    color: #dc2626;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.18);
+}
+.apro-modal-title {
+    margin: 0 0 8px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+}
+.apro-modal-desc {
+    margin: 0 0 18px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #64748b;
+}
+.apro-modal-project-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 22px;
+    text-align: left;
+}
+.apro-modal-project-label {
+    font-size: 10.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94a3b8;
+    margin-bottom: 4px;
+}
+.apro-modal-project-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    word-break: break-word;
+}
+.apro-modal-project-meta {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 3px;
+}
+.apro-modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.apro-modal-btn-cancel {
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.apro-modal-btn-cancel:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+.apro-modal-btn-delete {
+    padding: 11px 16px;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #ffffff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.apro-modal-btn-delete:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(220, 38, 38, 0.35);
+}
+.apro-modal-btn-delete:active {
+    transform: translateY(0);
+}
 </style>
 
 <div class="apro-hero">
@@ -287,6 +497,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <th>Assigned Faculty</th>
                         <th>Assigned Student</th>
                         <th>Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -301,8 +512,27 @@ require_once __DIR__ . '/../includes/header.php';
                                 <div style="font-size: 11.5px; color: #64748b;"><?php echo htmlspecialchars(substr($p['description'], 0, 65)) . '...'; ?></div>
                             </td>
                             <td>
-                                <div style="font-weight: 700; color: #4338ca; font-size: 13px;"><?php echo htmlspecialchars($facName); ?></div>
-                                <div style="font-size: 11px; color: #64748b;"><?php echo htmlspecialchars($p['faculty_id_number'] ?? ''); ?></div>
+                                <?php if (($p['status'] ?? '') === 'Proposed'): ?>
+                                    <form action="projects.php" method="POST" style="display: flex; flex-direction: column; gap: 6px; margin: 0;">
+                                        <?php echo csrfField(); ?>
+                                        <input type="hidden" name="action" value="approve_proposal">
+                                        <input type="hidden" name="project_id" value="<?php echo (int)$p['id']; ?>">
+                                        <select name="faculty_advisor_id" required style="padding: 5px 8px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 12px; background: #fff;">
+                                            <option value="">-- Assign Faculty --</option>
+                                            <?php foreach ($allFaculty as $f): ?>
+                                                <option value="<?php echo $f['id']; ?>" <?php echo ((int)($p['faculty_advisor_id'] ?? 0) === (int)$f['id']) ? 'selected' : ''; ?>>
+                                                    Prof. <?php echo htmlspecialchars($f['first_name'] . ' ' . $f['last_name']); ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                        <button type="submit" style="padding: 5px 10px; border-radius: 8px; background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; font-size: 11.5px; font-weight: 700; cursor: pointer;">
+                                            ✓ Approve & Assign
+                                        </button>
+                                    </form>
+                                <?php else: ?>
+                                    <div style="font-weight: 700; color: #4338ca; font-size: 13px;"><?php echo htmlspecialchars($facName); ?></div>
+                                    <div style="font-size: 11px; color: #64748b;"><?php echo htmlspecialchars($p['faculty_id_number'] ?? ''); ?></div>
+                                <?php endif; ?>
                             </td>
                             <td>
                                 <?php if (!empty($p['stu_fn'])): ?>
@@ -317,6 +547,32 @@ require_once __DIR__ . '/../includes/header.php';
                                     <?php echo htmlspecialchars($p['status']); ?> (<?php echo (int)$p['progress_percent']; ?>%)
                                 </span>
                             </td>
+                            <td>
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <?php if (($p['status'] ?? '') === 'Proposed'): ?>
+                                        <form action="projects.php" method="POST" style="margin: 0;">
+                                            <?php echo csrfField(); ?>
+                                            <input type="hidden" name="action" value="reject_proposal">
+                                            <input type="hidden" name="project_id" value="<?php echo (int)$p['id']; ?>">
+                                            <button type="submit" style="padding: 6px 10px; border-radius: 8px; background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-size: 12px; font-weight: 700; cursor: pointer;">
+                                                ✕ Reject
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <form action="projects.php" method="POST" class="apro-delete-form" style="margin: 0;">
+                                    <?php echo csrfField(); ?>
+                                    <input type="hidden" name="action" value="delete_project">
+                                    <input type="hidden" name="project_id" value="<?php echo (int)$p['id']; ?>">
+                                    <button type="button"
+                                        onclick="openDeleteModal(this)"
+                                        data-title="<?php echo htmlspecialchars($p['title'], ENT_QUOTES, 'UTF-8'); ?>"
+                                        data-faculty="<?php echo htmlspecialchars($facName, ENT_QUOTES, 'UTF-8'); ?>"
+                                        style="padding: 6px 12px; border-radius: 8px; background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; font-size: 12px; font-weight: 700; cursor: pointer;">
+                                        🗑️ Delete
+                                    </button>
+                                </form>
+                                </div>
+                            </td>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
@@ -324,5 +580,61 @@ require_once __DIR__ . '/../includes/header.php';
         <?php endif; ?>
     </div>
 </div>
+
+<!-- Delete Confirmation Modal -->
+<div id="aproDeleteModal" class="apro-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="aproDeleteModalTitle" onclick="if (event.target === this) closeDeleteModal();">
+    <div class="apro-modal">
+        <div class="apro-modal-icon">🗑️</div>
+        <h3 id="aproDeleteModalTitle" class="apro-modal-title">Delete Project?</h3>
+        <p class="apro-modal-desc">
+            This will permanently remove the project and its allocation records from the entire application. This action cannot be undone.
+        </p>
+        <div class="apro-modal-project-box">
+            <div class="apro-modal-project-label">Selected Project</div>
+            <div id="aproModalProjectName" class="apro-modal-project-name"></div>
+            <div id="aproModalProjectMeta" class="apro-modal-project-meta"></div>
+        </div>
+        <div class="apro-modal-actions">
+            <button type="button" class="apro-modal-btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+            <button type="button" id="aproConfirmDeleteBtn" class="apro-modal-btn-delete" onclick="confirmDeleteProject()">Yes, Delete Project</button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    let pendingDeleteForm = null;
+    const modal = document.getElementById('aproDeleteModal');
+    const nameEl = document.getElementById('aproModalProjectName');
+    const metaEl = document.getElementById('aproModalProjectMeta');
+    const confirmBtn = document.getElementById('aproConfirmDeleteBtn');
+
+    window.openDeleteModal = function (btn) {
+        pendingDeleteForm = btn.closest('form');
+        nameEl.textContent = btn.getAttribute('data-title') || 'Untitled Project';
+        const faculty = btn.getAttribute('data-faculty') || 'Unassigned';
+        metaEl.textContent = 'Advisor: ' + faculty;
+        modal.classList.add('is-open');
+        confirmBtn.focus();
+    };
+
+    window.closeDeleteModal = function () {
+        modal.classList.remove('is-open');
+        pendingDeleteForm = null;
+    };
+
+    window.confirmDeleteProject = function () {
+        if (pendingDeleteForm) {
+            pendingDeleteForm.submit();
+        }
+    };
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+            closeDeleteModal();
+        }
+    });
+})();
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

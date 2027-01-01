@@ -808,7 +808,7 @@ require_once __DIR__ . '/../includes/header.php';
                         <span class="fanc-drop-icon">☁️</span>
                         <div class="fanc-drop-title">Drag & drop circular PDF or Image here</div>
                         <div class="fanc-drop-sub">
-                            Saved inside: <strong>uploads/<?php echo htmlspecialchars($circularSubDir); ?>/</strong><br>
+                            Saved inside: <strong>uploads/<?php echo htmlspecialchars((string)($circularSubDir ?? 'faculty/circularimages')); ?>/</strong><br>
                             Supports <strong>PDF, JPG, PNG, WEBP</strong> (Max 25MB)
                         </div>
                         <button type="button" class="fanc-browse-btn">Browse Document / Image</button>

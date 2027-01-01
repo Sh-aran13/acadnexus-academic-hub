@@ -62,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 if ($role === 'admin') {
                     setToast('error', 'Cannot delete administrator account.');
                 } else {
+                    deleteUserStorageFiles($pdo, $delId);
                     $pdo->prepare("DELETE FROM users WHERE id = ?")->execute([$delId]);
                     setToast('success', 'User account permanently deleted.');
                     logActivity($currentAdminId, "Deleted user ID $delId");

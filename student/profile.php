@@ -70,12 +70,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['avatar'])) {
 ------------------------------------------------------------------- */
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_FILES['avatar'])) {
     requireCSRF();
-    $firstName   = trim($_POST['first_name'] ?? '');
-    $lastName    = trim($_POST['last_name'] ?? '');
-    $phone       = trim($_POST['phone'] ?? '');
-    $linkedinUrl = trim($_POST['linkedin_url'] ?? '');
-    $githubUrl   = trim($_POST['github_url'] ?? '');
-    $bio         = trim($_POST['bio'] ?? '');
+    $firstName     = trim($_POST['first_name'] ?? '');
+    $lastName      = trim($_POST['last_name'] ?? '');
+    $regNumberPost = strtoupper(trim($_POST['reg_number'] ?? ''));
+    $phone         = trim($_POST['phone'] ?? '');
+    $linkedinUrl   = trim($_POST['linkedin_url'] ?? '');
+    $githubUrl     = trim($_POST['github_url'] ?? '');
+    $bio           = trim($_POST['bio'] ?? '');
 
     if (empty($firstName) || empty($lastName)) {
         setToast('error', 'First name and last name are required.');
@@ -83,12 +84,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !isset($_FILES['avatar'])) {
         try {
             $stmt = $pdo->prepare("
                 UPDATE student_profiles
-                SET first_name = ?, last_name = ?, phone = ?,
+                SET first_name = ?, last_name = ?, reg_number = ?, phone = ?,
                     linkedin_url = ?, github_url = ?, bio = ?
                 WHERE user_id = ?
             ");
             $stmt->execute([
-                $firstName, $lastName, $phone,
+                $firstName, $lastName, $regNumberPost, $phone,
                 $linkedinUrl, $githubUrl, $bio,
                 $userId
             ]);
@@ -145,7 +146,7 @@ $fullName     = !empty($firstNameVal) ? trim($firstNameVal . ' ' . $lastNameVal)
 $initials     = strtoupper(substr($firstNameVal ?: 'S', 0, 1) . substr($lastNameVal ?: 'T', 0, 1));
 $program      = !empty($student['program']) ? $student['program'] : 'Computer Science';
 $departmentName = !empty($student['department_name']) ? $student['department_name'] : 'Department of Computer Science & Engineering';
-$regNumber    = !empty($student['reg_number']) ? strtoupper(trim($student['reg_number'])) : $studentIdCode;
+$regNumber    = !empty($student['reg_number']) ? strtoupper(trim($student['reg_number'])) : 'Not assigned';
 $addressFull  = trim(($student['address'] ?? '') . ', ' . ($student['city'] ?? '') . ', ' . ($student['state'] ?? '') . ' ' . ($student['postal_code'] ?? ''), ', ');
 $locationStr  = !empty($addressFull) ? $addressFull : (!empty($student['city']) ? $student['city'] : 'Not provided');
 
@@ -166,8 +167,26 @@ $yearOfStudy     = (int)($student['year_of_study'] ?? 1);
 $semesterVal     = (int)($student['semester'] ?? 1);
 $sectionVal      = $student['section'] ?? 'A';
 
-$hasAvatar = !empty($student['avatar']) && file_exists(__DIR__ . '/../' . $student['avatar']);
-$avatarUrl = $hasAvatar ? ('../' . $student['avatar']) : '';
+$avatarRaw = trim((string)($student['avatar'] ?? ''));
+$hasAvatar = false;
+$avatarUrl = '';
+if ($avatarRaw !== '') {
+    if (preg_match('#^(https?://|data:image/)#i', $avatarRaw)) {
+        $hasAvatar = true;
+        $avatarUrl = $avatarRaw;
+    } else {
+        $rel = ltrim(str_replace(['\\', '../'], ['/', ''], $avatarRaw), '/');
+        $fullPath = __DIR__ . '/../' . $rel;
+        if (file_exists($fullPath) && is_readable($fullPath)) {
+            $mime = function_exists('mime_content_type') ? @mime_content_type($fullPath) : 'image/jpeg';
+            $data = @file_get_contents($fullPath);
+            if ($data !== false) {
+                $hasAvatar = true;
+                $avatarUrl = 'data:' . ($mime ?: 'image/jpeg') . ';base64,' . base64_encode($data);
+            }
+        }
+    }
+}
 
 // Scannable QR payload
 $qrDataText = "AcadNexus Verified Student Pass\n" .
@@ -234,7 +253,73 @@ function gradeClass($g) {
     align-items: start;
 }
 @media (max-width: 960px) {
-    .pf-layout { grid-template-columns: 1fr; }
+    .pf-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+    .pf-lanyard,
+    .pf-main {
+        min-width: 0;
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .pf-shell {
+        padding-left: 10px;
+        padding-right: 10px;
+        overflow-x: hidden;
+    }
+    .pf-id-card {
+        width: 100%;
+        max-width: 100%;
+        padding: 20px 16px;
+        box-sizing: border-box;
+    }
+    .pf-id-rows {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    .pf-id-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .pf-main {
+        padding: 18px 14px;
+        box-sizing: border-box;
+    }
+    .pf-main *,
+    .pf-id-card * {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+    .pf-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .pf-head-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+    .pf-head-actions .pf-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+    }
+    .pf-tabs {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        flex-wrap: nowrap;
+        gap: 6px;
+        padding-bottom: 6px;
+    }
+    .pf-tab {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
 }
 
 /* ---------- Lanyard ID card ---------- */
@@ -744,7 +829,7 @@ function gradeClass($g) {
                         <div class="v" style="font-size:16px; color:#f3e7b4; letter-spacing:0.5px;"><?php echo htmlspecialchars($regNumber); ?></div>
                     </div>
                     <div>
-                        <div class="k">Student ID</div>
+                        <div class="k">Unique Code</div>
                         <div class="v"><?php echo htmlspecialchars($studentIdCode); ?></div>
                     </div>
                     <div>
@@ -877,17 +962,7 @@ function gradeClass($g) {
                         <div class="pf-project">
                             <div>
                                 <h3><?php echo htmlspecialchars($p['title']); ?></h3>
-                                <?php if (!empty($p['fac_fn'])): ?>
-                                    <div style="font-size: 12px; color: #4f46e5; font-weight: 600; margin: 2px 0 4px 0;">
-                                        Faculty Advisor: Prof. <?php echo htmlspecialchars($p['fac_fn'] . ' ' . $p['fac_ln']); ?>
-                                    </div>
-                                <?php endif; ?>
-                                <div class="tech"><?php echo htmlspecialchars($p['technologies'] ?: 'Technologies not listed'); ?></div>
                                 <p class="desc"><?php echo htmlspecialchars($p['description'] ?: 'No description added.'); ?></p>
-                            </div>
-                            <div class="pf-progress">
-                                <div class="top"><span><?php echo htmlspecialchars(ucfirst((string)($p['status'] ?? 'Approved'))); ?></span><b><?php echo $pp; ?>%</b></div>
-                                <div class="rail"><div class="fill" style="width: <?php echo $pp; ?>%;"></div></div>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -961,7 +1036,7 @@ function gradeClass($g) {
             <div class="pf-field-grid c21">
                 <div class="pf-field">
                     <label for="f_reg">Registration / roll number *</label>
-                    <input id="f_reg" type="text" name="reg_number" value="<?php echo htmlspecialchars($regNumber); ?>" required style="font-weight:700; color:var(--pf-teal);">
+                    <input id="f_reg" type="text" name="reg_number" value="<?php echo htmlspecialchars(!empty($student['reg_number']) ? strtoupper(trim($student['reg_number'])) : ''); ?>" placeholder="Enter your roll number" required style="font-weight:700; color:var(--pf-teal);">
                 </div>
                 <div class="pf-field">
                     <label for="f_prog">Program / degree</label>

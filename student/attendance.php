@@ -614,6 +614,63 @@ require_once __DIR__ . '/../includes/header.php';
             width: 100%;
             min-width: 100%;
         }
+        .logs-filter-group {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+        }
+        .logs-filter-btn {
+            text-align: center;
+            padding: 8px 6px;
+        }
+        .logs-table-wrap,
+        .logs-table,
+        .logs-table tbody {
+            display: block;
+            width: 100%;
+        }
+        .logs-table thead {
+            display: none;
+        }
+        .logs-table tbody tr {
+            display: block;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin: 0 14px 12px;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        .logs-table tbody tr:last-child {
+            margin-bottom: 14px;
+        }
+        .logs-table tbody td {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 7px 0;
+            border-bottom: 1px dashed #f1f5f9;
+            text-align: right;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        .logs-table tbody td:first-child {
+            padding-top: 0;
+            justify-content: flex-start;
+            text-align: left;
+            font-weight: 700;
+        }
+        .logs-table tbody td:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .course-att-card,
+        .att-stat-card,
+        .logs-card {
+            min-width: 0;
+            max-width: 100%;
+        }
         .logs-pagination-footer {
             padding: 16px 20px;
             flex-direction: column;

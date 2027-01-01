@@ -596,9 +596,75 @@ AcadNexus features a responsive interface optimized for mobile and desktop scree
 
 ### 2. Daily Attendance & Automatic Warning Alerts
 
-1. **Marking:** Faculty marks daily attendance on [`faculty/attendance.php`](faculty/attendance.php). An `ON CONFLICT (course_id, student_id, date) DO UPDATE` query records the status.
+1. **Marking:** Faculty marks daily attendance on [`faculty/attendance.php`](faculty/attendance.php) (date-locked up to the current date so future dates cannot be marked). An `ON CONFLICT (course_id, student_id, date) DO UPDATE` query records the status.
 2. **Aggregation:** The student's cumulative attendance percentage is recalculated.
 3. **Alert Trigger:** If attendance drops below **75%**, a warning banner appears on [`student/attendance.php`](student/attendance.php) and [`student/dashboard.php`](student/dashboard.php), and the student is flagged on the admin shortage report.
+
+---
+
+### 3. Complete End-to-End Project Workflow (Professor & Reviewer Guide)
+
+This workflow summarizes how **Administrators**, **Faculty**, and **Students** interact with AcadNexus from initial setup to daily academic operations:
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                        ACADNEXUS END-TO-END WORKFLOW                         │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  1. AUTHENTICATION & ROLE ROUTING (login.php / config/auth.php)
+     └─► User signs in ─► Password verified (bcrypt) ─► Role checked:
+         ├─► Admin   ─► admin/dashboard.php
+         ├─► Faculty ─► faculty/dashboard.php
+         └─► Student ─► student/dashboard.php
+
+  2. INSTITUTIONAL & COURSE SETUP
+     ├─► Admin creates Departments (admin/departments.php) & manages Users
+     └─► Faculty creates Course (faculty/course_create.php)
+         ├─► Drops Syllabus PDF ─► Saved to uploads/faculty/<Dept>/<FacultyID>/Syllabus/
+         ├─► Path stored in courses.syllabus_path
+         └─► Department Students receive automatic Notification
+
+  3. STUDENT ENROLLMENT & SYLLABUS ACCESS
+     └─► Student opens Course Catalogue (student/courses.php)
+         ├─► Enrolls in Department Courses (1-tap or individual)
+         └─► Views Course Details & clicks "View Syllabus" (opens uploaded PDF)
+
+  4. DAILY ACADEMIC OPERATIONS
+     ├─► Attendance (faculty/attendance.php) ─► Marked up to today's date only
+     ├─► Study Materials (faculty/materials.php) ─► Stored in uploads/faculty/<Dept>/<Faculty>/materials/
+     ├─► Assignments (faculty/assignment_create.php -> student/assignment_view.php -> faculty/assignment_submissions.php)
+     ├─► Exam Marks & GPA (faculty/marks.php -> student/results.php)
+     ├─► Capstone Projects (student/projects.php <-> faculty/projects.php)
+     ├─► 1-on-1 Appointments (student/appointments.php <-> faculty/appointments.php)
+     └─► Announcements & Notifications (Responsive 2-col Announcements, 4-col Notifications)
+```
+
+---
+
+### 4. Database Workflow & Relational Data Flow
+
+AcadNexus uses **PostgreSQL** with foreign-key constraints and prepared PDO statements (`config/database.php`) to maintain strict referential integrity:
+
+```
+  users (id, email, password_hash, role, is_active)
+    ├──► student_profiles (user_id, roll_number, department_id, semester)
+    ├──► faculty_profiles (user_id, faculty_id_number, department_id, designation)
+    └──► activity_logs / notifications (user_id, title, message, is_read)
+
+  departments (id, code, name)
+    └──► courses (id, code, name, department_id, credits, semester, syllabus_path)
+           ├──► faculty_courses (faculty_id, course_id, academic_year, semester)
+           ├──► course_enrollments (student_id, course_id, semester, academic_year)
+           ├──► attendance (course_id, student_id, date, status, marked_by)
+           ├──► materials (course_id, faculty_id, title, file_path)
+           ├──► assignments (course_id, faculty_id, title, due_date, max_marks)
+           │      └──► submissions (assignment_id, student_id, file_path, marks_obtained)
+           └──► marks (course_id, student_id, internal, assignment, quiz, midterm, final_exam, total, grade)
+```
+
+1. **Identity & Profiles:** Every account starts in `users`, which links `1:1` to either `student_profiles` or `faculty_profiles` and `N:1` to `departments`.
+2. **Course & Syllabus Persistence:** When faculty creates a course, a row is inserted into `courses` (including `syllabus_path`) and linked to `faculty_courses`. Enrolled students are recorded in `course_enrollments`.
+3. **Transactional Operations:** Critical multi-step actions (course creation + faculty allocation + student notifications, or attendance batch marking) run inside `$pdo->beginTransaction()` / `$pdo->commit()` blocks so partial writes never occur.
 
 ---
 

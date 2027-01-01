@@ -670,7 +670,14 @@ require_once __DIR__ . '/../includes/header.php';
                             <span class="crs-card-stat-item">📄 Materials: <strong><?php echo (int)$c['materials_count']; ?></strong></span>
                             <span class="crs-card-stat-item">📝 Tasks: <strong><?php echo (int)$c['assignments_count']; ?></strong></span>
                         </div>
-                        <div class="crs-enrolled-badge">✓ Currently Enrolled</div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                            <div class="crs-enrolled-badge">✓ Currently Enrolled</div>
+                            <?php if (!empty($c['syllabus_path'])): ?>
+                                <a href="../<?php echo htmlspecialchars(ltrim($c['syllabus_path'], '/')); ?>" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 8px; background: #eef2ff; color: #4338ca; font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid #c7d2fe;">
+                                    📑 View Syllabus
+                                </a>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 </div>
             <?php endforeach; ?>

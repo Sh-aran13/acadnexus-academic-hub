@@ -19,6 +19,10 @@ $deptStmt->execute([$facultyDeptId ?: 0]);
 $facultyDept = $deptStmt->fetch();
 $deptName = $facultyDept['name'] ?? ($faculty['department_name'] ?? 'Faculty Department');
 $facFullName = 'Prof. ' . $faculty['first_name'] . ' ' . $faculty['last_name'];
+$cleanDeptName = preg_replace('/[^A-Za-z0-9\-\_ ]/', '', $deptName);
+$facUniqueId = preg_replace('/[^A-Za-z0-9\-\_]/', '', $faculty['faculty_id_number'] ?? '');
+if (empty($facUniqueId)) $facUniqueId = 'Faculty_' . $faculty['id'];
+$syllabusSubDir = 'faculty/' . $cleanDeptName . '/' . $facUniqueId . '/Syllabus';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     requireCSRF();
@@ -31,17 +35,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (empty($code) || empty($name) || $credits <= 0 || $semester <= 0) {
         setToast('error', 'Please fill in all required course fields.');
     } else {
-        try {
-            $pdo->beginTransaction();
+        $syllabusPath = null;
+        $uploadError = null;
 
-            // 1. Insert course bound to faculty's department_id
-            $insCourse = $pdo->prepare("
-                INSERT INTO courses (code, name, department_id, credits, semester, description)
-                VALUES (?, ?, ?, ?, ?, ?)
-                RETURNING id
-            ");
-            $insCourse->execute([$code, $name, $facultyDeptId, $credits, $semester, $description]);
-            $newCourseId = $insCourse->fetchColumn();
+        if (isset($_FILES['syllabus_pdf']) && $_FILES['syllabus_pdf']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $uploadResult = FileService::upload($_FILES['syllabus_pdf'], 'syllabus', $syllabusSubDir);
+            if ($uploadResult['success']) {
+                $syllabusPath = $uploadResult['file_path'];
+            } else {
+                $uploadError = $uploadResult['error'];
+            }
+        }
+
+        if ($uploadError) {
+            setToast('error', 'Syllabus upload failed: ' . $uploadError);
+        } else {
+            try {
+                $pdo->beginTransaction();
+
+                // 1. Insert course bound to faculty's department_id
+                $insCourse = $pdo->prepare("
+                    INSERT INTO courses (code, name, department_id, credits, semester, description, syllabus_path)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    RETURNING id
+                ");
+                $insCourse->execute([$code, $name, $facultyDeptId, $credits, $semester, $description, $syllabusPath]);
+                $newCourseId = $insCourse->fetchColumn();
 
             // 2. Allocate created course to faculty in faculty_courses
             $insFacCourse = $pdo->prepare("
@@ -82,7 +101,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit();
         } catch (Exception $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
+            if ($syllabusPath) {
+                FileService::delete($syllabusPath);
+            }
             setToast('error', 'Failed to create course: ' . $e->getMessage());
+        }
         }
     }
 }
@@ -185,7 +208,7 @@ require_once __DIR__ . '/../includes/header.php';
         <strong><?php echo htmlspecialchars($deptName); ?></strong>
     </div>
 
-    <form action="course_create.php" method="POST">
+    <form action="course_create.php" method="POST" enctype="multipart/form-data">
         <?php echo csrfField(); ?>
         <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px;" class="fcc-form-group">
             <div>
@@ -214,8 +237,58 @@ require_once __DIR__ . '/../includes/header.php';
             <textarea name="description" rows="5" class="fcc-textarea" placeholder="Detail course objectives, topics covered, and prerequisite knowledge..."></textarea>
         </div>
 
+        <div class="fcc-form-group">
+            <label class="fcc-label">Syllabus Document (PDF)</label>
+            <div id="syllabusDropZone" style="border: 2px dashed #cbd5e1; border-radius: 14px; padding: 24px; text-align: center; background: #f8fafc; cursor: pointer; transition: all 0.2s ease;" onclick="document.getElementById('syllabusInput').click()">
+                <div style="font-size: 28px; margin-bottom: 6px;">📄</div>
+                <div id="syllabusFileName" style="font-weight: 700; color: #1e293b; font-size: 14px;">Drag &amp; drop Syllabus PDF here, or click to browse</div>
+                <div style="font-size: 12px; color: #64748b; margin-top: 4px;">PDF only (Max 25MB) • Saved in <code>uploads/<?php echo htmlspecialchars($syllabusSubDir); ?>/</code></div>
+                <input type="file" id="syllabusInput" name="syllabus_pdf" accept=".pdf,application/pdf" style="display: none;">
+            </div>
+        </div>
+
         <button type="submit" class="fcc-submit-btn">📢 Create Course & Notify Department Students</button>
     </form>
 </div>
+
+<script>
+(function() {
+    const dropZone = document.getElementById('syllabusDropZone');
+    const fileInput = document.getElementById('syllabusInput');
+    const fileNameEl = document.getElementById('syllabusFileName');
+    if (!dropZone || !fileInput) return;
+
+    function updateLabel(files) {
+        if (files && files.length > 0) {
+            fileNameEl.textContent = 'Selected: ' + files[0].name;
+            dropZone.style.borderColor = '#4f46e5';
+            dropZone.style.background = '#eef2ff';
+        }
+    }
+
+    fileInput.addEventListener('change', function() {
+        updateLabel(this.files);
+    });
+
+    dropZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        dropZone.style.borderColor = '#4f46e5';
+        dropZone.style.background = '#eef2ff';
+    });
+
+    dropZone.addEventListener('dragleave', function() {
+        dropZone.style.borderColor = '#cbd5e1';
+        dropZone.style.background = '#f8fafc';
+    });
+
+    dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            fileInput.files = e.dataTransfer.files;
+            updateLabel(e.dataTransfer.files);
+        }
+    });
+})();
+</script>
 
 <?php require_once __DIR__ . '/../includes/footer.php'; ?>

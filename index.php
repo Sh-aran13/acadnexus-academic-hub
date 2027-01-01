@@ -1,112 +1,96 @@
 <?php
-// index.php - AcadNexus Landing Page: Clinical Quartz Theme (Steel Prussian + Frosted Glaze + Teal)
+// index.php - AcadNexus University ERP Landing Page
 session_start();
-
-$ticker = [
-    'Assignments & Submissions', 'Biometric & RFID Attendance', 'Course Syllabus & Repositories', 'Official University Circulars',
-    'Faculty Advisory & Office Hours', 'Real-time GPA Tracking', 'Capstone Mentorship',
-    'Automated Exam Transcripts', 'Encrypted Digital Campus Pass'
-];
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AcadNexus – Academic Intelligence & Faculty Governance Platform</title>
-    <meta name="description" content="AcadNexus is a clinical-grade unified academic workspace designed for university faculty, researchers, and students. Coursework, grading, advisory, and telemetry in one clinical quartz interface.">
-    <meta name="theme-color" content="#0a192f">
-    <script>document.documentElement.classList.add('js');</script>
+    <title>AcadNexus – University Enterprise Resource Planning System</title>
+    <meta name="description" content="AcadNexus is a unified university ERP platform that connects students, faculty, and administrators through a seamless academic management experience.">
+    <meta name="theme-color" content="#252525">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kelly+Slab&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* ==========================================================================
-           CLINICAL QUARTZ DESIGN SYSTEM
-           Steel Prussian (#0a192f, #132742) + Frosted Glaze + Clinical Teal (#0ea5e9, #14b8a6)
-           ========================================================================== */
+        /* 01. Design Tokens */
         :root {
-            /* Clinical Prussian Spectrum */
-            --prussian-950: #060d19;
-            --prussian-900: #0a192f;
-            --prussian-850: #0f223d;
-            --prussian-800: #132a4a;
-            --prussian-700: #1e3a5f;
-            --prussian-600: #2d4f7c;
+            --primary: #252525;
+            --primary-dark: #171717;
+            --primary-light: #363636;
 
-            /* Clinical Teal & Cyan Accents */
-            --teal-primary: #0d9488;
-            --teal-bright: #14b8a6;
-            --teal-cyan: #06b6d4;
-            --teal-sky: #0284c7;
-            --teal-glow: rgba(20, 184, 166, 0.28);
-            --teal-subtle: rgba(13, 148, 136, 0.08);
+            --accent: #C65D21;
+            --accent-hover: #A94713;
+            --accent-light: #F28C38;
+            --accent-soft: #FFF0E3;
 
-            /* Frosted Glaze & Quartz Surfaces */
-            --quartz-bg: #f8fafc;
-            --quartz-surface: #ffffff;
-            --quartz-frosted: rgba(255, 255, 255, 0.78);
-            --quartz-border: #e2e8f0;
-            --quartz-border-subtle: #edf2f7;
-            --quartz-glass-border: rgba(255, 255, 255, 0.45);
-            --quartz-shadow-sm: 0 4px 12px rgba(10, 25, 47, 0.04);
-            --quartz-shadow-md: 0 12px 32px -6px rgba(10, 25, 47, 0.08);
-            --quartz-shadow-lg: 0 24px 48px -12px rgba(10, 25, 47, 0.14);
+            --bg: #F8F5EF;
+            --surface: #FFFFFF;
+            --surface-alt: #F1EDE5;
 
-            /* Typography & Neutrals */
-            --text-heading: #0a192f;
-            --text-body: #334155;
-            --text-muted: #64748b;
-            --text-light: #94a3b8;
+            --text-primary: #242424;
+            --text-secondary: #626262;
+            --text-muted: #858585;
 
-            /* Clinical Badges */
-            --badge-success-bg: #ecfdf5;
-            --badge-success-text: #059669;
-            --badge-warning-bg: #fefce8;
-            --badge-warning-text: #ca8a04;
-            --badge-critical-bg: #fef2f2;
-            --badge-critical-text: #dc2626;
+            --border: #E4DED4;
 
-            /* Fonts & Radii */
-            --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
+            --admin-primary: #701C35;
+            --admin-dark: #4D1224;
+            --admin-cream: #FFF4E3;
+
+            --success: #21865A;
+            --error: #DC3545;
+
             --radius-sm: 8px;
             --radius-md: 14px;
-            --radius-lg: 20px;
-            --radius-xl: 28px;
+            --radius-lg: 24px;
+
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.08);
+            --shadow-lg: 0 16px 40px rgba(0,0,0,0.12);
+
+            --font-brand: 'Kelly Slab', Georgia, serif;
+            --font-heading: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+            --transition-fast: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+            --transition-base: 300ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        /* 02. Reset and Base Styles */
         *, *::before, *::after {
-            margin: 0;
-            padding: 0;
             box-sizing: border-box;
         }
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: 86px;
-            overflow-x: hidden;
-            width: 100%;
-            max-width: 100%;
             -webkit-text-size-adjust: 100%;
         }
 
         body {
-            font-family: var(--font-main);
-            background-color: var(--quartz-bg);
-            color: var(--text-body);
-            line-height: 1.6;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 16px;
+            line-height: 1.65;
             overflow-x: hidden;
-            width: 100%;
-            max-width: 100%;
-            position: relative;
-            -webkit-font-smoothing: antialiased;
         }
 
-        ::selection {
-            background: rgba(20, 184, 166, 0.2);
-            color: var(--prussian-900);
+        body.drawer-open {
+            overflow: hidden;
+        }
+
+        img, svg {
+            max-width: 100%;
+            display: block;
+        }
+
+        img {
+            height: auto;
         }
 
         a {
@@ -114,1985 +98,1577 @@ $ticker = [
             text-decoration: none;
         }
 
-        :focus-visible {
-            outline: 2px solid var(--teal-primary);
-            outline-offset: 3px;
-            border-radius: 6px;
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        section[id] {
+            scroll-margin-top: 90px;
         }
 
         .container {
-            width: 100%;
-            max-width: 1240px;
-            margin: 0 auto;
-            padding: 0 28px;
-            box-sizing: border-box;
+            width: min(100% - 32px, 1440px);
+            margin-inline: auto;
         }
 
-        /* ---------- Telemetry Scroll Indicator ---------- */
-        .progress-telemetry {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 3px;
-            width: 100%;
-            background: linear-gradient(90deg, var(--teal-cyan), var(--teal-bright), #38bdf8);
-            transform-origin: left;
-            transform: scaleX(0);
-            z-index: 1200;
+        /* 03. Typography */
+        h1, h2, h3, h4 {
+            margin: 0;
+            font-family: var(--font-heading);
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            line-height: 1.2;
         }
 
-        /* ---------- Scroll Reveal ---------- */
-        .js .reveal {
-            opacity: 0;
-            transform: translateY(24px);
-            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s),
-                        transform 0.65s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s);
-        }
-        .js .reveal.in {
-            opacity: 1;
-            transform: translateY(0);
+        p {
+            margin: 0;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
         }
 
-        /* ---------- Buttons & Micro-Actions ---------- */
+        .section-header {
+            text-align: center;
+            max-width: 680px;
+            margin: 0 auto 40px;
+        }
+
+        .section-title {
+            font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: var(--primary);
+        }
+
+        .section-subtitle {
+            font-size: clamp(0.95rem, 1.5vw, 1.125rem);
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* 04. Shared Components */
+        .section {
+            padding: 64px 0;
+        }
+
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
-            padding: 13px 24px;
-            border-radius: var(--radius-md);
-            font-size: 14.5px;
+            min-height: 44px;
+            padding: 12px 22px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-heading);
+            font-size: 0.95rem;
             font-weight: 700;
+            border: 1.5px solid transparent;
             cursor: pointer;
-            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-            border: 1px solid transparent;
-            position: relative;
-            overflow: hidden;
-            letter-spacing: -0.2px;
+            transition: transform var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast), color var(--transition-fast);
+            text-align: center;
         }
 
-        .btn:active {
-            transform: scale(0.98);
+        .btn svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            transition: transform var(--transition-fast);
         }
 
-        .btn-prussian {
-            background: linear-gradient(135deg, var(--prussian-900) 0%, var(--prussian-800) 100%);
-            color: #ffffff;
-            box-shadow: 0 10px 24px -6px rgba(10, 25, 47, 0.35);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+        .btn-primary {
+            background: var(--accent);
+            color: #FFFFFF;
+            box-shadow: 0 6px 18px rgba(198, 93, 33, 0.28);
         }
-        .btn-prussian:hover {
-            background: linear-gradient(135deg, var(--prussian-850) 0%, var(--prussian-700) 100%);
-            box-shadow: 0 14px 28px -6px rgba(10, 25, 47, 0.45);
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(198, 93, 33, 0.36);
+        }
+
+        .btn-primary:hover svg {
+            transform: translateX(3px);
+        }
+
+        .btn-outline-light {
+            background: transparent;
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.45);
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: #FFFFFF;
             transform: translateY(-2px);
         }
 
-        .btn-teal {
-            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--teal-bright) 100%);
-            color: #ffffff;
-            box-shadow: 0 10px 22px -5px var(--teal-glow);
+        .btn-charcoal {
+            background: var(--primary);
+            color: #FFFFFF;
         }
-        .btn-teal:hover {
-            box-shadow: 0 14px 28px -4px rgba(20, 184, 166, 0.4);
+
+        .btn-charcoal:hover {
+            background: var(--primary-dark);
             transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
 
-        .btn-glaze {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            color: var(--prussian-900);
-            border: 1px solid var(--quartz-border);
-            box-shadow: var(--quartz-shadow-sm);
+        .btn-charcoal:hover svg,
+        .btn-admin:hover svg {
+            transform: translateX(4px);
         }
-        .btn-glaze:hover {
-            background: #ffffff;
-            border-color: var(--teal-primary);
-            color: var(--teal-primary);
+
+        .btn-admin {
+            background: var(--admin-primary);
+            color: var(--admin-cream);
+        }
+
+        .btn-admin:hover {
+            background: var(--admin-dark);
             transform: translateY(-2px);
-            box-shadow: var(--quartz-shadow-md);
+            box-shadow: 0 8px 20px rgba(112, 28, 53, 0.28);
         }
 
-        .btn-outline-prussian {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            color: #ffffff;
-            backdrop-filter: blur(10px);
-        }
-        .btn-outline-prussian:hover {
-            border-color: #ffffff;
-            background: rgba(255, 255, 255, 0.12);
-            transform: translateY(-2px);
-        }
-
-        .btn-sm {
-            padding: 9px 18px;
-            font-size: 13.5px;
-            border-radius: 10px;
-        }
-
-        /* ---------- Navbar: Frosted Glaze on Prussian Grid ---------- */
-        .navbar {
-            position: fixed;
+        /* 05. Navigation */
+        .site-header {
+            position: sticky;
             top: 0;
-            left: 0;
-            right: 0;
             z-index: 1000;
-            background: rgba(248, 250, 252, 0.82);
-            backdrop-filter: blur(18px) saturate(160%);
-            -webkit-backdrop-filter: blur(18px) saturate(160%);
-            border-bottom: 1px solid rgba(226, 232, 240, 0.85);
-            transition: all 0.25s ease;
+            background: var(--primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            transition: box-shadow var(--transition-base), background-color var(--transition-base);
         }
 
-        .navbar.scrolled {
-            background: rgba(255, 255, 255, 0.94);
-            border-bottom-color: var(--quartz-border);
-            box-shadow: 0 10px 30px -10px rgba(10, 25, 47, 0.07);
+        .site-header.scrolled {
+            background: rgba(23, 23, 23, 0.96);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
         }
 
-        .nav-inner {
-            height: 74px;
+        .navbar {
+            height: 64px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 24px;
+            gap: 16px;
         }
 
         .brand {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            min-height: 44px;
+            flex-shrink: 0;
         }
 
-        .brand-gem {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--prussian-900) 0%, var(--prussian-800) 50%, var(--teal-primary) 100%);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(242, 140, 56, 0.35);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand-text {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--teal-bright);
-            box-shadow: 0 8px 18px -4px rgba(10, 25, 47, 0.3);
-            position: relative;
+            flex-direction: column;
+            line-height: 1.05;
         }
 
         .brand-name {
-            font-size: 21px;
-            font-weight: 800;
-            color: var(--prussian-900);
-            letter-spacing: -0.6px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            font-family: var(--font-brand);
+            font-size: 1.35rem;
+            color: #FFFFFF;
+            letter-spacing: 0.02em;
         }
 
-        .brand-badge {
-            font-size: 10.5px;
-            font-weight: 700;
+        .brand-sub {
+            font-family: var(--font-body);
+            font-size: 0.68rem;
+            font-weight: 600;
             text-transform: uppercase;
-            padding: 2px 7px;
-            border-radius: 6px;
-            background: rgba(13, 148, 136, 0.12);
-            color: var(--teal-primary);
-            letter-spacing: 0.5px;
-            border: 1px solid rgba(13, 148, 136, 0.2);
+            letter-spacing: 0.12em;
+            color: var(--accent-light);
         }
 
-        .nav-menu {
-            display: flex;
+        .nav-links {
+            display: none;
             align-items: center;
-            gap: 32px;
-            list-style: none;
+            gap: 28px;
         }
 
         .nav-link {
-            font-size: 14.5px;
-            font-weight: 600;
-            color: var(--text-muted);
-            transition: color 0.18s ease;
             position: relative;
-            padding: 6px 0;
+            font-family: var(--font-heading);
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.84);
+            padding: 8px 2px;
+            transition: color var(--transition-fast);
         }
 
         .nav-link::after {
             content: '';
             position: absolute;
-            bottom: 0;
             left: 0;
+            bottom: 2px;
             width: 100%;
             height: 2px;
-            background: var(--teal-primary);
-            border-radius: 2px;
+            background: var(--accent-light);
             transform: scaleX(0);
             transform-origin: left;
-            transition: transform 0.22s ease;
+            transition: transform var(--transition-fast);
         }
 
-        .nav-link:hover {
-            color: var(--prussian-900);
+        .nav-link:hover,
+        .nav-link.active {
+            color: #FFFFFF;
         }
-        .nav-link:hover::after {
+
+        .nav-link:hover::after,
+        .nav-link.active::after {
             transform: scaleX(1);
         }
 
         .nav-actions {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
         }
 
-        .hamburger {
-            display: none;
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
-            border: 1px solid var(--quartz-border);
-            background: #ffffff;
-            cursor: pointer;
+        .nav-login-btn {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: var(--prussian-900);
-            -webkit-tap-highlight-color: transparent;
+            min-height: 40px;
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-heading);
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            transition: background-color var(--transition-fast), border-color var(--transition-fast);
         }
 
-        /* ---------- HERO: Clinical Quartz Stage ---------- */
+        .nav-login-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .nav-cta-desktop {
+            display: none;
+        }
+
+        /* 06. Mobile Navigation (Bottom Bar) */
+        .mobile-bottom-nav {
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: max(12px, env(safe-area-inset-bottom));
+            z-index: 1050;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            align-items: center;
+            gap: 4px;
+            padding: 6px 8px;
+            background: rgba(23, 23, 23, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 18px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            min-height: 48px;
+            padding: 6px 4px;
+            border-radius: 12px;
+            color: rgba(255, 255, 255, 0.72);
+            font-family: var(--font-heading);
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            transition: color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+        }
+
+        .bottom-nav-item svg {
+            width: 20px;
+            height: 20px;
+            transition: transform var(--transition-fast);
+        }
+
+        .bottom-nav-item:hover,
+        .bottom-nav-item.active {
+            color: #FFFFFF;
+            background: rgba(198, 93, 33, 0.22);
+        }
+
+        .bottom-nav-item.active svg {
+            color: var(--accent-light);
+            transform: translateY(-1px);
+        }
+
+        .bottom-nav-item--cta {
+            background: var(--accent);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(198, 93, 33, 0.35);
+        }
+
+        .bottom-nav-item--cta:hover,
+        .bottom-nav-item--cta.active {
+            background: var(--accent-hover);
+            color: #FFFFFF;
+        }
+
+        /* 07. Hero Section */
         .hero {
-            padding: 140px 0 90px 0;
             position: relative;
-            background: linear-gradient(180deg, rgba(241, 245, 249, 0.6) 0%, rgba(248, 250, 252, 1) 100%);
+            background: var(--primary);
+            color: #FFFFFF;
+            padding: 44px 0 56px;
             overflow: hidden;
         }
 
-        /* Precision Steel Grid Background Pattern */
-        .hero-grid-bg {
+        .hero::before {
+            content: '';
             position: absolute;
-            inset: 0;
-            background-image: 
-                radial-gradient(circle at 50% 0%, rgba(13, 148, 136, 0.08) 0%, transparent 60%),
-                linear-gradient(to right, rgba(226, 232, 240, 0.45) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(226, 232, 240, 0.45) 1px, transparent 1px);
-            background-size: 100% 100%, 48px 48px, 48px 48px;
+            top: -120px;
+            right: -120px;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(198, 93, 33, 0.28) 0%, rgba(198, 93, 33, 0) 70%);
             pointer-events: none;
         }
 
-        .hero-stage {
-            display: grid;
-            grid-template-columns: 1.15fr 0.95fr;
-            gap: 56px;
-            align-items: center;
+        .hero::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 28px 28px;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .hero-grid {
             position: relative;
-            z-index: 2;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+            align-items: center;
         }
 
-        .hero-pill {
+        .hero-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .hero-badge {
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            padding: 6px 14px 6px 8px;
+            gap: 8px;
+            padding: 7px 14px;
             border-radius: 999px;
-            background: #ffffff;
-            border: 1px solid var(--quartz-border);
-            box-shadow: var(--quartz-shadow-sm);
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-bottom: 22px;
-        }
-
-        .hero-pill-badge {
-            background: var(--prussian-900);
-            color: var(--teal-bright);
-            padding: 3px 10px;
-            border-radius: 999px;
-            font-size: 11.5px;
+            background: rgba(198, 93, 33, 0.16);
+            border: 1px solid rgba(242, 140, 56, 0.45);
+            color: var(--accent-light);
+            font-family: var(--font-heading);
+            font-size: 0.74rem;
             font-weight: 700;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            font-family: var(--font-mono);
-            letter-spacing: -0.2px;
-        }
-
-        .pulse-indicator {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: var(--teal-bright);
-            box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.3);
-            animation: radarPulse 2s infinite;
-        }
-        @keyframes radarPulse {
-            0% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.5); }
-            70% { box-shadow: 0 0 0 8px rgba(20, 184, 166, 0); }
-            100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
         }
 
         .hero-title {
-            font-size: clamp(38px, 4.8vw, 62px);
+            font-size: clamp(2rem, 5vw, 3.35rem);
             font-weight: 800;
-            line-height: 1.08;
-            letter-spacing: -1.8px;
-            color: var(--prussian-900);
-            margin-bottom: 22px;
+            color: #FFFFFF;
+            line-height: 1.12;
+            margin-bottom: 16px;
         }
 
-        .hero-title .teal-gradient-text {
-            background: linear-gradient(135deg, var(--teal-primary) 0%, var(--teal-bright) 50%, var(--teal-cyan) 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .hero-title .highlight {
+            color: var(--accent-light);
         }
 
         .hero-desc {
-            font-size: 18px;
-            color: var(--text-muted);
+            font-size: clamp(0.96rem, 1.5vw, 1.125rem);
+            color: rgba(255, 255, 255, 0.82);
+            max-width: 560px;
+            margin-bottom: 26px;
             line-height: 1.65;
-            max-width: 540px;
-            margin-bottom: 34px;
         }
 
         .hero-actions {
             display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 14px;
-            margin-bottom: 36px;
-        }
-
-        .hero-specs {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 20px;
-            list-style: none;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .hero-specs li {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .hero-specs svg {
-            color: var(--teal-primary);
-            flex-shrink: 0;
-        }
-
-        /* ---------- HERO TELEMETRY CONSOLE (Interactive Mock) ---------- */
-        .console-wrap {
-            position: relative;
-            max-width: 100%;
-        }
-
-        .console-glow {
-            position: absolute;
-            inset: -15px;
-            background: radial-gradient(circle, rgba(13, 148, 136, 0.18) 0%, rgba(10, 25, 47, 0.05) 60%, transparent 80%);
-            filter: blur(28px);
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        .console-window {
-            position: relative;
-            z-index: 2;
-            background: rgba(255, 255, 255, 0.94);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--quartz-border);
-            border-radius: var(--radius-xl);
-            box-shadow: 0 28px 64px -16px rgba(10, 25, 47, 0.16);
-            overflow: hidden;
-            transition: transform 0.4s ease;
-        }
-
-        .console-header {
-            padding: 16px 20px;
-            background: linear-gradient(to right, #f8fafc, #ffffff);
-            border-bottom: 1px solid var(--quartz-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .console-dots {
-            display: flex;
-            gap: 6px;
-        }
-        .console-dots span {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            background: #cbd5e1;
-            display: block;
-        }
-        .console-dots span:nth-child(1) { background: #f87171; }
-        .console-dots span:nth-child(2) { background: #fbbf24; }
-        .console-dots span:nth-child(3) { background: #34d399; }
-
-        .console-title {
-            font-size: 13px;
-            font-family: var(--font-mono);
-            font-weight: 600;
-            color: var(--prussian-900);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .console-badge-live {
-            background: #ecfdf5;
-            color: #059669;
-            font-size: 11px;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 6px;
-            border: 1px solid #a7f3d0;
-        }
-
-        .console-body {
-            padding: 22px;
-            display: flex;
             flex-direction: column;
-            gap: 16px;
-        }
-
-        /* Metric Glance Cards Inside Console */
-        .console-glance-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            width: 100%;
             gap: 12px;
         }
 
-        .c-stat-box {
-            background: #f8fafc;
-            border: 1px solid var(--quartz-border);
-            border-radius: var(--radius-md);
-            padding: 12px 14px;
-        }
-        .c-stat-lbl {
-            font-size: 11px;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            margin-bottom: 4px;
-        }
-        .c-stat-val {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--prussian-900);
-            display: flex;
-            align-items: baseline;
-            gap: 4px;
-        }
-        .c-stat-val small {
-            font-size: 11.5px;
-            font-weight: 600;
-            color: var(--teal-primary);
+        .hero-actions .btn {
+            width: 100%;
         }
 
-        /* Course Stream Rows */
-        .c-stream-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .hero-visual {
+            width: 100%;
         }
 
-        .c-stream-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 12px 14px;
-            background: #ffffff;
-            border: 1px solid var(--quartz-border);
-            border-radius: var(--radius-md);
-            transition: all 0.2s ease;
-        }
-        .c-stream-item:hover {
-            border-color: var(--teal-primary);
-            box-shadow: 0 4px 14px rgba(10, 25, 47, 0.05);
-            transform: translateX(2px);
-        }
-
-        .c-stream-info {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .c-stream-ico {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            background: var(--teal-subtle);
-            color: var(--teal-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .c-stream-text strong {
-            display: block;
-            font-size: 13.5px;
-            color: var(--prussian-900);
-            font-weight: 700;
-        }
-        .c-stream-text span {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .c-status-chip {
-            font-size: 11.5px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 8px;
-            white-space: nowrap;
-        }
-        .chip-teal { background: #ccfbf1; color: #0f766e; }
-        .chip-sky { background: #e0f2fe; color: #0369a1; }
-        .chip-amber { background: #fef3c7; color: #b45309; }
-
-        /* Floating Overlays on Desktop */
-        .float-quartz-card {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--quartz-border);
-            border-radius: var(--radius-md);
-            padding: 14px 18px;
-            box-shadow: var(--quartz-shadow-md);
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            z-index: 3;
-        }
-
-        .fq-att {
-            margin-top: 14px;
-            background: linear-gradient(135deg, var(--prussian-900) 0%, var(--prussian-800) 100%);
-            color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.12);
-        }
-        .fq-att-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: rgba(20, 184, 166, 0.18);
-            border: 2px solid var(--teal-bright);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: var(--font-mono);
-            font-weight: 800;
-            font-size: 13px;
-            color: var(--teal-bright);
-        }
-
-        /* ---------- RUNNING TELEMETRY TICKER ---------- */
-        .ticker-strip {
-            background: var(--prussian-900);
-            padding: 14px 0;
+        .hero-card-frame {
+            position: relative;
+            border-radius: var(--radius-lg);
             overflow: hidden;
-            position: relative;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .ticker-strip::before, .ticker-strip::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 100px;
-            z-index: 2;
-            pointer-events: none;
-        }
-        .ticker-strip::before { left: 0; background: linear-gradient(to right, var(--prussian-900), transparent); }
-        .ticker-strip::after { right: 0; background: linear-gradient(to left, var(--prussian-900), transparent); }
-
-        .ticker-track {
-            display: flex;
-            width: max-content;
-            animation: tickerScroll 34s linear infinite;
-        }
-        .ticker-track:hover {
-            animation-play-state: paused;
-        }
-        @keyframes tickerScroll {
-            to { transform: translateX(-50%); }
+            background: var(--primary-dark);
+            border: 1.5px solid rgba(242, 140, 56, 0.35);
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.38);
         }
 
-        .ticker-unit {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding-right: 32px;
-            font-size: 13.5px;
-            font-weight: 600;
-            color: #94a3b8;
-            letter-spacing: 0.2px;
-            white-space: nowrap;
-        }
-        .ticker-unit svg {
-            color: var(--teal-bright);
-            flex-shrink: 0;
-        }
-
-        /* ---------- SECTION HEADINGS ---------- */
-        .section {
-            padding: 96px 0;
-            position: relative;
-        }
-
-        .section-header {
-            max-width: 680px;
-            margin-bottom: 48px;
-        }
-
-        .section-tag {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            padding: 4px 12px;
-            border-radius: 999px;
-            background: var(--teal-subtle);
-            color: var(--teal-primary);
-            font-size: 12.5px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.6px;
-            border: 1px solid rgba(13, 148, 136, 0.2);
-            margin-bottom: 14px;
-        }
-
-        .section-heading {
-            font-size: clamp(30px, 3.6vw, 44px);
-            font-weight: 800;
-            line-height: 1.14;
-            letter-spacing: -1.2px;
-            color: var(--prussian-900);
-            margin-bottom: 14px;
-        }
-
-        .section-subtext {
-            font-size: 17px;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-
-        /* ---------- BENTO SUITE: Clinical Quartz Tiles ---------- */
-        .bento-grid {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 20px;
-        }
-
-        .q-tile {
-            background: #ffffff;
-            border: 1px solid var(--quartz-border);
-            border-radius: var(--radius-xl);
-            padding: 28px;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: hidden;
-            box-shadow: var(--quartz-shadow-sm);
-            transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .q-tile::before {
+        .hero-card-frame::after {
             content: '';
             position: absolute;
             inset: 0;
-            background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(20, 184, 166, 0.08), transparent 50%);
-            opacity: 0;
-            transition: opacity 0.3s ease;
+            background: linear-gradient(180deg, rgba(23, 23, 23, 0.05) 0%, rgba(23, 23, 23, 0.35) 100%);
             pointer-events: none;
         }
-        .q-tile:hover::before { opacity: 1; }
 
-        .q-tile:hover {
-            border-color: rgba(20, 184, 166, 0.6);
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px -12px rgba(10, 25, 47, 0.1);
+        .hero-campus-svg {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 11;
         }
 
-        .q-tile-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: var(--teal-subtle);
-            color: var(--teal-primary);
-            border: 1px solid rgba(13, 148, 136, 0.15);
+        /* 08. Portal Cards */
+        .portals-section {
+            background: var(--bg);
+        }
+
+        .portals-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .portal-card {
             display: flex;
-            align-items: center;
-            justify-content: center;
+            flex-direction: column;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 28px 22px;
+            box-shadow: var(--shadow-sm);
+            transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+        }
+
+        .portal-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(198, 93, 33, 0.4);
+        }
+
+        .portal-icon-box {
+            width: 58px;
+            height: 58px;
+            border-radius: var(--radius-md);
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
             margin-bottom: 20px;
         }
 
-        .q-tile h3 {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--prussian-900);
-            letter-spacing: -0.4px;
-            margin-bottom: 8px;
+        .portal-icon-box svg {
+            width: 28px;
+            height: 28px;
         }
 
-        .q-tile p {
-            font-size: 14.5px;
-            color: var(--text-muted);
+        .portal-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .portal-desc {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
             line-height: 1.6;
         }
 
-        .q-tile-visual {
-            margin-top: auto;
-            padding-top: 22px;
-        }
-
-        /* Tile Spans */
-        .tile-span-3 { grid-column: span 3; }
-        .tile-span-2 { grid-column: span 2; }
-
-        /* Dark Steel Tile Accent */
-        .q-tile-prussian {
-            background: linear-gradient(145deg, var(--prussian-900) 0%, var(--prussian-850) 100%);
-            border-color: var(--prussian-800);
-            color: #ffffff;
-            box-shadow: 0 16px 36px -10px rgba(10, 25, 47, 0.35);
-        }
-        .q-tile-prussian h3 { color: #ffffff; }
-        .q-tile-prussian p { color: #94a3b8; }
-        .q-tile-prussian .q-tile-icon {
-            background: rgba(20, 184, 166, 0.15);
-            border-color: rgba(20, 184, 166, 0.3);
-            color: var(--teal-bright);
-        }
-
-        /* Micro UI Inside Tiles */
-        .q-list {
+        .portal-list {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-        }
-        .q-list-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 10px 14px;
-            background: #f8fafc;
-            border-radius: 10px;
-            font-size: 13px;
-            border: 1px solid var(--quartz-border-subtle);
-        }
-        .q-list-item b {
-            color: var(--prussian-900);
-            font-weight: 700;
-        }
-
-        /* Telemetry Bars */
-        .tele-chart-bars {
-            display: flex;
-            align-items: flex-end;
             gap: 10px;
-            height: 80px;
-            padding-top: 10px;
-        }
-        .tele-bar {
-            flex: 1;
-            background: linear-gradient(to top, var(--teal-primary), var(--teal-cyan));
-            border-radius: 6px 6px 2px 2px;
-            opacity: 0.35;
-            display: block;
-            transform-origin: bottom;
-            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .tele-bar:last-child {
-            opacity: 1;
-        }
-        .tele-bar:hover {
-            opacity: 0.9;
+            margin-bottom: 26px;
+            flex-grow: 1;
         }
 
-        /* ---------- UNIVERSITY ARCHITECTURE / HOW IT WORKS ---------- */
-        .section-workflow {
-            background: #ffffff;
-            border-top: 1px solid var(--quartz-border);
-            border-bottom: 1px solid var(--quartz-border);
-        }
-
-        .wf-grid {
-            display: grid;
-            grid-template-columns: 0.85fr 1.15fr;
-            gap: 60px;
-            align-items: start;
-        }
-
-        .wf-steps {
-            display: flex;
-            flex-direction: column;
-            gap: 32px;
-            position: relative;
-        }
-        .wf-steps::before {
-            content: '';
-            position: absolute;
-            left: 23px;
-            top: 20px;
-            bottom: 20px;
-            width: 2px;
-            background: linear-gradient(to bottom, var(--teal-primary), var(--prussian-700), var(--quartz-border));
-        }
-
-        .wf-step {
-            display: grid;
-            grid-template-columns: 48px 1fr;
-            gap: 20px;
-            position: relative;
-            padding: 14px 18px 14px 0;
-            border-radius: var(--radius-md);
-            transition: background 0.2s ease;
-        }
-        .wf-step:hover {
-            background: #f8fafc;
-        }
-
-        .wf-step-idx {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: var(--prussian-900);
-            color: var(--teal-bright);
-            font-family: var(--font-mono);
-            font-size: 16px;
-            font-weight: 800;
+        .portal-list li {
             display: flex;
             align-items: center;
-            justify-content: center;
-            border: 4px solid #ffffff;
-            box-shadow: 0 0 0 3px rgba(10, 25, 47, 0.1);
-            position: relative;
-            z-index: 2;
+            gap: 10px;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--text-primary);
         }
 
-        .wf-step h3 {
-            font-size: 20px;
-            font-weight: 800;
-            color: var(--prussian-900);
-            margin-bottom: 6px;
-        }
-        .wf-step p {
-            font-size: 15px;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-
-        /* ---------- DUAL ROLE HUBS: Student & Faculty Tabs ---------- */
-        .role-switch-nav {
-            display: inline-flex;
-            background: #ffffff;
-            border: 1px solid var(--quartz-border);
-            border-radius: 14px;
-            padding: 5px;
-            gap: 6px;
-            margin-bottom: 28px;
-            box-shadow: var(--quartz-shadow-sm);
-        }
-
-        .role-tab-btn {
-            font-family: var(--font-main);
-            font-size: 14.5px;
-            font-weight: 700;
-            padding: 10px 24px;
-            border-radius: 10px;
-            border: none;
-            background: transparent;
-            color: var(--text-muted);
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-        .role-tab-btn:hover {
-            color: var(--prussian-900);
-        }
-        .role-tab-btn[aria-selected="true"] {
-            background: var(--prussian-900);
-            color: #ffffff;
-            box-shadow: 0 4px 14px rgba(10, 25, 47, 0.2);
-        }
-
-        .workspace-panel {
-            display: none;
-            grid-template-columns: 1.15fr 0.85fr;
-            background: linear-gradient(135deg, var(--prussian-950) 0%, var(--prussian-900) 60%, var(--prussian-850) 100%);
-            border-radius: var(--radius-xl);
-            color: #ffffff;
-            overflow: hidden;
-            box-shadow: 0 28px 64px -16px rgba(10, 25, 47, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .workspace-panel.active {
-            display: grid;
-            animation: panelFade 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        @keyframes panelFade {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .ws-body {
-            padding: 48px;
-        }
-        .ws-body h3 {
-            font-size: 32px;
-            font-weight: 800;
-            letter-spacing: -0.8px;
-            margin-bottom: 12px;
-            color: #ffffff;
-        }
-        .ws-body > p {
-            font-size: 16px;
-            color: #94a3b8;
-            margin-bottom: 28px;
-            max-width: 480px;
-        }
-
-        .ws-checklist {
-            list-style: none;
-            display: grid;
-            gap: 14px;
-            margin-bottom: 34px;
-        }
-        .ws-checklist li {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 15px;
-            color: #e2e8f0;
-        }
-        .ws-checklist svg {
-            color: var(--teal-bright);
+        .portal-list li svg {
+            width: 17px;
+            height: 17px;
+            color: var(--accent);
             flex-shrink: 0;
         }
 
-        .ws-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
+        .portal-card .btn {
+            width: 100%;
+            margin-top: auto;
         }
 
-        .ws-aside {
-            background: rgba(255, 255, 255, 0.03);
-            border-left: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 42px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            gap: 14px;
+        /* Admin Portal Burgundy + Cream Theme */
+        .portal-card--admin {
+            background: var(--admin-cream);
+            border-color: rgba(112, 28, 53, 0.22);
         }
 
-        .ws-tele-pill {
-            background: rgba(255, 255, 255, 0.06);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: var(--radius-md);
-            padding: 14px 18px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            transition: all 0.2s ease;
-        }
-        .ws-tele-pill:hover {
-            transform: translateX(4px);
-            background: rgba(255, 255, 255, 0.1);
-            border-color: rgba(20, 184, 166, 0.4);
-        }
-        .ws-tele-pill strong {
-            display: block;
-            font-size: 14.5px;
-            color: #ffffff;
-        }
-        .ws-tele-pill small {
-            font-size: 12px;
-            color: #94a3b8;
+        .portal-card--admin:hover {
+            border-color: var(--admin-primary);
+            box-shadow: 0 18px 40px rgba(112, 28, 53, 0.16);
         }
 
-        /* ---------- CLINICAL QUARTZ CTA ---------- */
-        .cta-section {
-            padding: 20px 0 96px 0;
+        .portal-card--admin .portal-icon-box {
+            background: rgba(112, 28, 53, 0.12);
+            color: var(--admin-primary);
         }
 
-        .cta-quartz-box {
-            background: linear-gradient(135deg, var(--prussian-900) 0%, var(--prussian-850) 60%, var(--teal-primary) 100%);
-            border-radius: var(--radius-xl);
-            padding: 64px 56px;
-            position: relative;
-            overflow: hidden;
-            color: #ffffff;
+        .portal-card--admin .portal-title {
+            color: var(--admin-dark);
+        }
+
+        .portal-card--admin .portal-list li svg {
+            color: var(--admin-primary);
+        }
+
+        /* 09. Features Section */
+        .features-section {
+            background: var(--surface-alt);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .features-grid {
             display: grid;
-            grid-template-columns: 1.3fr 0.7fr;
-            gap: 40px;
-            align-items: center;
-            box-shadow: 0 32px 72px -16px rgba(10, 25, 47, 0.45);
-            border: 1px solid rgba(255, 255, 255, 0.12);
+            grid-template-columns: 1fr;
+            gap: 16px;
         }
 
-        .cta-quartz-box::before {
-            content: '';
-            position: absolute;
-            right: -80px;
-            top: -80px;
-            width: 320px;
-            height: 320px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(20, 184, 166, 0.3) 0%, transparent 70%);
-            pointer-events: none;
+        .feature-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 22px 20px;
+            box-shadow: var(--shadow-sm);
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
         }
 
-        .cta-quartz-box h2 {
-            font-size: clamp(30px, 3.8vw, 46px);
-            font-weight: 800;
-            line-height: 1.1;
-            letter-spacing: -1.2px;
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: rgba(198, 93, 33, 0.35);
+        }
+
+        .feature-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
             margin-bottom: 14px;
         }
 
-        .cta-quartz-box p {
-            font-size: 17px;
-            color: #cbd5e1;
-            max-width: 500px;
-            line-height: 1.6;
+        .feature-icon svg {
+            width: 22px;
+            height: 22px;
         }
 
-        .cta-btn-group {
+        .feature-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--primary);
+        }
+
+        .feature-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* 10. About Section */
+        .about-section {
+            background: var(--bg);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .about-visual {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .about-content .section-title {
+            text-align: left;
+            margin-bottom: 14px;
+        }
+
+        .about-text {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-bottom: 22px;
+            line-height: 1.7;
+        }
+
+        .about-highlights {
             display: flex;
             flex-direction: column;
             gap: 12px;
-            position: relative;
-            z-index: 2;
         }
 
-        /* ---------- UNIVERSITY FOOTER ---------- */
-        .footer {
-            background: var(--prussian-950);
-            color: #94a3b8;
-            padding: 72px 0 28px 0;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        .about-highlights li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            font-size: 0.96rem;
+            color: var(--primary);
+        }
+
+        .about-highlights li span.dot {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--accent-soft);
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .about-highlights li svg {
+            width: 15px;
+            height: 15px;
+        }
+
+        /* 11. CTA Section */
+        .cta-section {
+            padding: 32px 0 64px;
+        }
+
+        .cta-box {
             position: relative;
+            background: var(--primary);
+            color: #FFFFFF;
+            border-radius: var(--radius-lg);
+            padding: 40px 24px;
+            text-align: center;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .cta-box::before {
+            content: '';
+            position: absolute;
+            top: -90px;
+            left: -90px;
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(198, 93, 33, 0.3) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cta-box::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            right: -60px;
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(242, 140, 56, 0.22) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cta-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .cta-title {
+            font-size: clamp(1.65rem, 3.2vw, 2.35rem);
+            font-weight: 800;
+            color: #FFFFFF;
+            margin-bottom: 12px;
+        }
+
+        .cta-desc {
+            font-size: clamp(0.95rem, 1.5vw, 1.08rem);
+            color: rgba(255, 255, 255, 0.82);
+            margin-bottom: 26px;
+        }
+
+        .cta-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .cta-actions .btn {
+            width: 100%;
+        }
+
+        /* 12. Footer */
+        .site-footer {
+            background: var(--primary-dark);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 52px 0 calc(96px + env(safe-area-inset-bottom));
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .footer-grid {
             display: grid;
-            grid-template-columns: 2fr 1fr 1fr 1fr;
-            gap: 48px;
-            margin-bottom: 48px;
+            grid-template-columns: 1fr;
+            gap: 32px;
+            margin-bottom: 36px;
         }
 
-        .footer-brand-col p {
-            margin-top: 16px;
-            font-size: 14.5px;
+        .footer-brand {
+            text-align: center;
+        }
+
+        .footer-brand .brand {
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .footer-desc {
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.68);
+            max-width: 340px;
+            margin: 0 auto;
             line-height: 1.6;
-            max-width: 320px;
-            color: #64748b;
         }
 
         .footer-col h4 {
-            color: #ffffff;
-            font-size: 14px;
+            font-size: 0.95rem;
             font-weight: 700;
+            color: #FFFFFF;
+            margin-bottom: 14px;
             text-transform: uppercase;
-            letter-spacing: 0.6px;
-            margin-bottom: 18px;
+            letter-spacing: 0.06em;
         }
 
-        .footer-col ul {
-            list-style: none;
-            display: grid;
-            gap: 11px;
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
-        .footer-col ul a {
-            font-size: 14px;
-            color: #94a3b8;
-            transition: all 0.18s ease;
+        .footer-links a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 36px;
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.72);
+            transition: color var(--transition-fast);
         }
-        .footer-col ul a:hover {
-            color: var(--teal-bright);
-            padding-left: 3px;
+
+        .footer-links a:hover {
+            color: var(--accent-light);
+        }
+
+        .footer-info {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.65;
         }
 
         .footer-bottom {
-            border-top: 1px solid rgba(255, 255, 255, 0.07);
-            padding-top: 24px;
-            font-size: 13.5px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            color: #64748b;
+            gap: 8px;
+            text-align: center;
+            font-size: 0.86rem;
+            color: rgba(255, 255, 255, 0.6);
         }
 
-        /* Back to top floating button */
-        .to-top {
-            position: fixed;
-            right: 22px;
-            bottom: 22px;
-            z-index: 900;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            border: 1px solid var(--quartz-border);
-            cursor: pointer;
-            background: #ffffff;
-            color: var(--prussian-900);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: var(--quartz-shadow-md);
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(12px);
-            transition: all 0.25s ease;
-        }
-        .to-top.show {
+        /* 13. Animations */
+        .reveal {
             opacity: 1;
-            pointer-events: auto;
+            transform: translateY(0);
+            transition: opacity 320ms ease, transform 320ms ease;
+        }
+
+        .js-ready .reveal.is-pending {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+
+        .js-ready .reveal.is-visible {
+            opacity: 1;
             transform: translateY(0);
         }
-        .to-top:hover {
-            background: var(--teal-primary);
-            color: #ffffff;
-            border-color: var(--teal-primary);
+
+        /* 14. Responsive Breakpoints */
+        @media (min-width: 480px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .hero-actions,
+            .cta-actions {
+                flex-direction: row;
+                width: auto;
+                justify-content: flex-start;
+            }
+
+            .cta-actions {
+                justify-content: center;
+            }
+
+            .hero-actions .btn,
+            .cta-actions .btn {
+                width: auto;
+            }
         }
 
-        /* ==========================================================================
-           ANDROID & MOBILE SCREEN ADAPTATIONS (Zero Horizontal Drag)
-           ========================================================================== */
-        @media (max-width: 1040px) {
-            .hero-stage { grid-template-columns: 1fr; gap: 42px; }
-            .console-wrap { max-width: 100%; margin: 0 auto; }
-            .bento-grid { grid-template-columns: repeat(2, 1fr); }
-            .tile-span-3, .tile-span-2 { grid-column: span 1; }
-            .wf-grid { grid-template-columns: 1fr; gap: 40px; }
-            .workspace-panel.active { grid-template-columns: 1fr; }
-            .ws-aside { border-left: none; border-top: 1px solid rgba(255, 255, 255, 0.08); }
-            .cta-quartz-box { grid-template-columns: 1fr; padding: 48px 32px; }
-            .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+        @media (min-width: 768px) {
+            .section {
+                padding: 80px 0;
+            }
+
+            .portals-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 24px;
+            }
+
+            .about-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 48px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+                text-align: left;
+            }
+
+            .footer-brand {
+                text-align: left;
+            }
+
+            .footer-brand .brand {
+                justify-content: flex-start;
+            }
+
+            .footer-desc {
+                margin: 0;
+            }
+
+            .footer-bottom {
+                flex-direction: row;
+                justify-content: space-between;
+                text-align: left;
+            }
         }
 
-        @media (max-width: 820px) {
-            .hamburger {
+        @media (min-width: 1024px) {
+            .navbar {
+                height: 76px;
+            }
+
+            .nav-links {
+                display: flex;
+            }
+
+            .nav-cta-desktop {
                 display: inline-flex;
             }
-            .nav-actions .btn-glaze {
+
+            .mobile-bottom-nav {
                 display: none;
             }
-            .nav-menu {
-                display: none;
-                position: fixed;
-                top: 74px;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                flex-direction: column;
-                align-items: stretch;
-                gap: 8px;
-                padding: 20px;
-                background: rgba(255, 255, 255, 0.98);
-                backdrop-filter: blur(24px);
-                -webkit-backdrop-filter: blur(24px);
-                border-top: 1px solid var(--quartz-border);
-                overflow-y: auto;
-                z-index: 999;
-                box-shadow: var(--quartz-shadow-lg);
+
+            .site-footer {
+                padding-bottom: 28px;
             }
-            .nav-menu.open {
-                display: flex;
-                animation: mobileDrawerIn 0.25s ease forwards;
+
+            .hero {
+                padding: 72px 0 84px;
             }
-            @keyframes mobileDrawerIn {
-                from { opacity: 0; transform: translateY(-8px); }
-                to { opacity: 1; transform: translateY(0); }
+
+            .hero-grid {
+                grid-template-columns: 55% 45%;
+                gap: 40px;
             }
-            .nav-menu li {
-                width: 100%;
-                list-style: none;
+
+            .portals-grid {
+                grid-template-columns: repeat(3, 1fr);
             }
-            .nav-link {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 13px 16px;
-                font-size: 15.5px;
-                font-weight: 700;
-                color: var(--prussian-900);
-                border-radius: var(--radius-md);
-                background: #f8fafc;
-                border: 1px solid var(--quartz-border);
+
+            .features-grid {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
             }
-            .nav-link:hover, .nav-link:active {
-                background: var(--teal-subtle);
-                color: var(--teal-primary);
-                border-color: rgba(13, 148, 136, 0.3);
+
+            .cta-box {
+                padding: 56px 40px;
             }
-            .nav-link::after { display: none; }
         }
 
-        @media (max-width: 640px) {
-            .container { padding: 0 16px; }
-            .section { padding: 60px 0; }
-            .hero { padding: 100px 0 50px 0; }
-            .hero-title {
-                font-size: 32px;
-                letter-spacing: -1.2px;
-                line-height: 1.15;
+        @media (min-width: 1440px) {
+            .hero {
+                padding: 88px 0 96px;
             }
-            .hero-desc {
-                font-size: 15.5px;
-                margin-bottom: 24px;
-            }
-            .hero-actions {
-                flex-direction: column;
-                width: 100%;
-                gap: 10px;
-            }
-            .hero-actions .btn {
-                width: 100%;
-                justify-content: center;
-            }
-            .hero-specs {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-            .bento-grid {
-                grid-template-columns: 1fr;
-                gap: 14px;
-            }
-            .q-tile {
-                padding: 22px 18px;
-                border-radius: var(--radius-lg);
-            }
-            .ws-body, .ws-aside {
-                padding: 28px 18px;
-            }
-            .ws-body h3 {
-                font-size: 24px;
-            }
-            .ws-actions {
-                flex-direction: column;
-                width: 100%;
-            }
-            .ws-actions .btn {
-                width: 100%;
-                justify-content: center;
-            }
-            .cta-quartz-box {
-                padding: 36px 20px;
-                border-radius: var(--radius-lg);
-            }
-            .cta-btn-group {
-                width: 100%;
-            }
-            .cta-btn-group .btn {
-                width: 100%;
-                justify-content: center;
-            }
-            .footer-grid {
-                grid-template-columns: 1fr;
-                gap: 32px;
-            }
-            .footer-bottom {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 8px;
+        }
+
+        /* 15. Accessibility */
+        .skip-link {
+            position: absolute;
+            top: -100px;
+            left: 16px;
+            background: var(--accent);
+            color: #FFFFFF;
+            padding: 10px 16px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            z-index: 2000;
+            transition: top var(--transition-fast);
+        }
+
+        .skip-link:focus {
+            top: 16px;
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--accent-light);
+            outline-offset: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
             }
         }
     </style>
 </head>
 <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <!-- Scroll Progress Indicator -->
-    <div class="progress-telemetry" id="progress"></div>
-
-    <!-- ================= NAVBAR: Clinical Quartz ================= -->
-    <header class="navbar" id="navbar">
-        <div class="container nav-inner">
-            <a href="index.php" class="brand" aria-label="AcadNexus Home">
-                <span class="brand-gem">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M12 14l9-5-9-5-9 5 9 5z"/>
-                        <path d="M12 14l6.16-3.42a12.08 12.08 0 01.67 6.48A11.95 11.95 0 0112 20.05a11.95 11.95 0 01-6.82-3 12.08 12.08 0 01.66-6.48L12 14z"/>
+    <!-- 1. Premium Navigation Bar -->
+    <header class="site-header" id="siteHeader">
+        <div class="container navbar">
+            <a href="#home" class="brand" aria-label="AcadNexus University ERP Home">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F28C38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                     </svg>
                 </span>
-                <span class="brand-name">
-                    AcadNexus
-                    <span class="brand-badge">Clinical</span>
+                <span class="brand-text">
+                    <span class="brand-name">AcadNexus</span>
+                    <span class="brand-sub">University ERP</span>
                 </span>
             </a>
 
-            <ul class="nav-menu" id="navMenu">
-                <li><a href="#features" class="nav-link">Governance Suite</a></li>
-                <li><a href="#how-it-works" class="nav-link">Architecture</a></li>
-                <li><a href="#roles" class="nav-link">Faculty & Students</a></li>
-                <li><a href="login.php" class="nav-link">Secure Portal</a></li>
-            </ul>
+            <nav aria-label="Primary Navigation">
+                <ul class="nav-links" id="desktopNav">
+                    <li><a href="#home" class="nav-link active">Home</a></li>
+                    <li><a href="#about" class="nav-link">About</a></li>
+                    <li><a href="#features" class="nav-link">Features</a></li>
+                    <li><a href="#portals" class="nav-link">Portals</a></li>
+                </ul>
+            </nav>
 
             <div class="nav-actions">
-                <a href="login.php" class="btn btn-prussian btn-sm">Log in</a>
-                <button class="hamburger" id="navToggle" aria-label="Toggle navigation drawer" aria-expanded="false" aria-controls="navMenu">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                        <path d="M4 7h16M4 12h16M4 17h16"/>
-                    </svg>
-                </button>
+                <a href="login.php" class="nav-login-btn">Login</a>
+                <a href="login.php" class="btn btn-primary nav-cta-desktop">Get Started</a>
             </div>
         </div>
     </header>
 
-    <main>
-    <!-- ================= HERO SECTION ================= -->
-    <section class="hero" id="home">
-        <div class="hero-grid-bg" aria-hidden="true"></div>
-
-        <div class="container hero-stage">
-            <div>
-                <div class="hero-pill">
-                    <span class="hero-pill-badge">
-                        <span class="pulse-indicator"></span>
-                        CAMPUS TELEMETRY ACTIVE
-                    </span>
-                    Unified Academic Governance Platform
-                </div>
-                
-                <h1 class="hero-title">
-                    Clinical Precision for <br>
-                    <span class="teal-gradient-text">Higher Education.</span>
-                </h1>
-                
-                <p class="hero-desc">
-                    AcadNexus bridges university faculty, departmental heads, and students into a high-trust academic hub. Submissions, automated attendance auditing, research mentorship, and grade sheets in one clinical interface.
-                </p>
-
-                <div class="hero-actions">
-                    <a href="login.php" class="btn btn-prussian">
-                        Access Academic Portal
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M5 12h14M13 6l6 6-6 6"/>
-                        </svg>
-                    </a>
-                    <a href="#features" class="btn btn-glaze">Explore Governance Suite</a>
-                </div>
-
-                <ul class="hero-specs">
-                    <li>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 6L9 17l-5-5"/>
-                        </svg>
-                        Multi-Factor Faculty Access
-                    </li>
-                    <li>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 6L9 17l-5-5"/>
-                        </svg>
-                        Continuous Attendance Auditing
-                    </li>
-                    <li>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M20 6L9 17l-5-5"/>
-                        </svg>
-                        Encrypted File Verification
-                    </li>
-                </ul>
-            </div>
-
-            <!-- Clinical Quartz Telemetry Console Preview -->
-            <div class="console-wrap" aria-label="Live academic telemetry preview">
-                <div class="console-glow"></div>
-                <div class="console-window">
-                    <div class="console-header">
-                        <div class="console-dots">
-                            <span></span><span></span><span></span>
-                        </div>
-                        <div class="console-title">
-                            ACADEMIC_OPS // REALTIME_CONSOLE
-                        </div>
-                        <span class="console-badge-live">● SYSTEM HEALTHY</span>
+    <main id="main-content">
+        <!-- 2. Hero Section -->
+        <section class="hero" id="home">
+            <div class="container hero-grid">
+                <div class="hero-content">
+                    <span class="hero-badge">UNIVERSITY MANAGEMENT PLATFORM</span>
+                    <h1 class="hero-title">
+                        One Campus.<br>
+                        One <span class="highlight">Connected Platform.</span>
+                    </h1>
+                    <p class="hero-desc">
+                        AcadNexus is a unified university ERP platform that connects students, faculty, and administrators through a seamless academic management experience.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="login.php" class="btn btn-primary">
+                            Get Started
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                                <polyline points="12 5 19 12 12 19"/>
+                            </svg>
+                        </a>
+                        <a href="#portals" class="btn btn-outline-light">Explore Portals</a>
                     </div>
+                </div>
 
-                    <div class="console-body">
-                        <!-- Top Metrics -->
-                        <div class="console-glance-row">
-                            <div class="c-stat-box">
-                                <div class="c-stat-lbl">Department Quorum</div>
-                                <div class="c-stat-val">94.8% <small>▲</small></div>
-                            </div>
-                            <div class="c-stat-box">
-                                <div class="c-stat-lbl">Submissions</div>
-                                <div class="c-stat-val">128 <small>Clean</small></div>
-                            </div>
-                            <div class="c-stat-box">
-                                <div class="c-stat-lbl">Faculty Cohort</div>
-                                <div class="c-stat-val">24 <small>Active</small></div>
-                            </div>
-                        </div>
-
-                        <!-- Course Streams -->
-                        <div class="c-stream-list">
-                            <div class="c-stream-item">
-                                <div class="c-stream-info">
-                                    <div class="c-stream-ico">
-                                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                                        </svg>
-                                    </div>
-                                    <div class="c-stream-text">
-                                        <strong>Advanced Database Engines</strong>
-                                        <span>CS-401 • Room B-204 Lecture Hall</span>
-                                    </div>
-                                </div>
-                                <span class="c-status-chip chip-teal">Audited</span>
-                            </div>
-
-                            <div class="c-stream-item">
-                                <div class="c-stream-info">
-                                    <div class="c-stream-ico">
-                                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                                        </svg>
-                                    </div>
-                                    <div class="c-stream-text">
-                                        <strong>Kernel Architecture Lab</strong>
-                                        <span>CS-403 • 42 Student Submissions</span>
-                                    </div>
-                                </div>
-                                <span class="c-status-chip chip-sky">Grading</span>
-                            </div>
-
-                            <div class="c-stream-item">
-                                <div class="c-stream-info">
-                                    <div class="c-stream-ico">
-                                        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                        </svg>
-                                    </div>
-                                    <div class="c-stream-text">
-                                        <strong>Faculty Office Hours Slot</strong>
-                                        <span>Cabin 402 • Prof. Sarah Jenkins</span>
-                                    </div>
-                                </div>
-                                <span class="c-status-chip chip-amber">Reserved</span>
-                            </div>
-                        </div>
-
-                        <!-- Mini Micro telemetry card -->
-                        <div class="float-quartz-card fq-att">
-                            <div class="fq-att-circle">91%</div>
-                            <div>
-                                <strong style="font-size:13.5px; display:block;">Cohort Compliance Index</strong>
-                                <small style="color:#94a3b8; font-size:12px;">Validated against statutory university standards</small>
-                            </div>
-                        </div>
+                <div class="hero-visual">
+                    <div class="hero-card-frame">
+                        <svg class="hero-campus-svg" viewBox="0 0 640 440" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AcadNexus University Campus Architecture Illustration">
+                            <defs>
+                                <linearGradient id="skyGrad" x1="0" y1="0" x2="640" y2="440" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#1E1E1E"/>
+                                    <stop offset="100%" stop-color="#121212"/>
+                                </linearGradient>
+                                <linearGradient id="accentGlow" x1="320" y1="40" x2="320" y2="340" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#F28C38" stop-opacity="0.32"/>
+                                    <stop offset="100%" stop-color="#C65D21" stop-opacity="0"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="640" height="440" fill="url(#skyGrad)"/>
+                            <circle cx="480" cy="110" r="140" fill="url(#accentGlow)"/>
+                            <!-- Campus Ground -->
+                            <rect x="0" y="340" width="640" height="100" fill="#171717"/>
+                            <line x1="0" y1="340" x2="640" y2="340" stroke="#C65D21" stroke-opacity="0.5" stroke-width="2"/>
+                            <!-- Left Wing -->
+                            <rect x="70" y="190" width="130" height="150" rx="6" fill="#2A2A2A" stroke="#3E3E3E" stroke-width="2"/>
+                            <rect x="92" y="214" width="24" height="32" rx="3" fill="#3B3B3B"/>
+                            <rect x="130" y="214" width="24" height="32" rx="3" fill="#3B3B3B"/>
+                            <rect x="92" y="262" width="24" height="32" rx="3" fill="#C65D21" fill-opacity="0.65"/>
+                            <rect x="130" y="262" width="24" height="32" rx="3" fill="#3B3B3B"/>
+                            <!-- Right Wing -->
+                            <rect x="440" y="190" width="130" height="150" rx="6" fill="#2A2A2A" stroke="#3E3E3E" stroke-width="2"/>
+                            <rect x="464" y="214" width="24" height="32" rx="3" fill="#3B3B3B"/>
+                            <rect x="502" y="214" width="24" height="32" rx="3" fill="#C65D21" fill-opacity="0.65"/>
+                            <rect x="464" y="262" width="24" height="32" rx="3" fill="#3B3B3B"/>
+                            <rect x="502" y="262" width="24" height="32" rx="3" fill="#3B3B3B"/>
+                            <!-- Central Academic Hall -->
+                            <rect x="190" y="120" width="260" height="220" rx="8" fill="#323232" stroke="#F28C38" stroke-opacity="0.45" stroke-width="2"/>
+                            <polygon points="178,120 320,62 462,120" fill="#252525" stroke="#F28C38" stroke-width="2"/>
+                            <circle cx="320" cy="96" r="10" fill="#F28C38"/>
+                            <!-- Pillars -->
+                            <rect x="220" y="156" width="18" height="184" rx="3" fill="#424242"/>
+                            <rect x="268" y="156" width="18" height="184" rx="3" fill="#424242"/>
+                            <rect x="354" y="156" width="18" height="184" rx="3" fill="#424242"/>
+                            <rect x="402" y="156" width="18" height="184" rx="3" fill="#424242"/>
+                            <!-- Main Entrance -->
+                            <rect x="296" y="246" width="48" height="94" rx="4" fill="#171717" stroke="#C65D21" stroke-width="2"/>
+                            <rect x="296" y="166" width="48" height="52" rx="4" fill="#F28C38" fill-opacity="0.22" stroke="#F28C38" stroke-width="1.5"/>
+                            <!-- Connected Nodes -->
+                            <circle cx="135" cy="140" r="6" fill="#F28C38"/>
+                            <circle cx="505" cy="140" r="6" fill="#F28C38"/>
+                            <path d="M135 140 Q220 90 320 96 Q420 90 505 140" stroke="#F28C38" stroke-opacity="0.4" stroke-dasharray="6 6" stroke-width="2"/>
+                        </svg>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <!-- ================= RUNNING TICKER STRIP ================= -->
-    <div class="ticker-strip" aria-label="System components">
-        <div class="ticker-track">
-            <?php for ($i = 0; $i < 2; $i++): ?>
-                <?php foreach ($ticker as $item): ?>
-                    <div class="ticker-unit" <?php echo $i === 1 ? 'aria-hidden="true"' : ''; ?>>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/>
-                        </svg>
-                        <span><?php echo htmlspecialchars($item); ?></span>
-                    </div>
-                <?php endforeach; ?>
-            <?php endfor; ?>
-        </div>
-    </div>
+        <!-- 3. Portal Selection Section -->
+        <section class="section portals-section" id="portals">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2 class="section-title">Choose Your Portal</h2>
+                    <p class="section-subtitle">Access your dedicated AcadNexus workspace based on your university role.</p>
+                </div>
 
-    <!-- ================= GOVERNANCE SUITE (BENTO GRID) ================= -->
-    <section class="section" id="features">
-        <div class="container">
-            <div class="section-header reveal">
-                <span class="section-tag">Clinical Quartz Architecture</span>
-                <h2 class="section-heading">Designed for rigorous university governance</h2>
-                <p class="section-subtext">Eliminating disparate spreadsheets, lost attachments, and manual attendance logs with an integrated academic registry.</p>
-            </div>
-
-            <div class="bento-grid">
-                <!-- 1. Assignments Tile -->
-                <article class="q-tile tile-span-3 reveal" style="--d:0s;">
-                    <div class="q-tile-icon">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                            <path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                        </svg>
-                    </div>
-                    <h3>Coursework Evaluation & Submissions</h3>
-                    <p>Faculty formulate assignments with strict deadlines and MIME-type integrity checks. Students upload deliverables with timestamped signatures, and grades reflect immediately in transcripts.</p>
-                    <div class="q-tile-visual">
-                        <div class="q-list">
-                            <div class="q-list-item">
-                                <div><b>Relational Algebra Schema</b><br><small style="color:var(--text-muted);">Database Systems • Prof. Miller</small></div>
-                                <span class="c-status-chip chip-teal">Graded (96/100)</span>
-                            </div>
-                            <div class="q-list-item">
-                                <div><b>Distributed Lock Protocol</b><br><small style="color:var(--text-muted);">Operating Systems • Due 23:59</small></div>
-                                <span class="c-status-chip chip-amber">In Review</span>
-                            </div>
+                <div class="portals-grid">
+                    <!-- Student Portal -->
+                    <article class="portal-card reveal">
+                        <div class="portal-icon-box" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                            </svg>
                         </div>
-                    </div>
-                </article>
-
-                <!-- 2. Attendance Tile -->
-                <article class="q-tile tile-span-3 reveal" style="--d:0.08s;">
-                    <div class="q-tile-icon">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                    </div>
-                    <h3>Automated Attendance Telemetry</h3>
-                    <p>Live session auditing calculates cohort percentage against the mandatory 75% university quorum. Students with deficit trajectories receive automated notices before exams.</p>
-                    <div class="q-tile-visual">
-                        <div style="background:#f8fafc; border:1px solid var(--quartz-border); border-radius:var(--radius-md); padding:16px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                                <span style="font-size:13px; font-weight:700; color:var(--prussian-900);">Cohort Attendance Ratio</span>
-                                <strong style="font-family:var(--font-mono); color:var(--teal-primary);">88.4% Quorum</strong>
-                            </div>
-                            <div style="height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden;">
-                                <div style="width:88.4%; height:100%; background:linear-gradient(90deg, var(--teal-primary), var(--teal-bright)); border-radius:99px;"></div>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- 3. Syllabus Repositories -->
-                <article class="q-tile tile-span-2 reveal" style="--d:0.16s;">
-                    <div class="q-tile-icon">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                            <path d="M4 19.5A2.5 2.5 0 016.5 17H20M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z"/>
-                        </svg>
-                    </div>
-                    <h3>Course Repositories</h3>
-                    <p>Centralized distribution of curriculum slides, lab guides, and research references with strict file verification.</p>
-                </article>
-
-                <!-- 4. Faculty Advisory -->
-                <article class="q-tile tile-span-2 reveal" style="--d:0.24s;">
-                    <div class="q-tile-icon">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                            <path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                        </svg>
-                    </div>
-                    <h3>Faculty Advisory Desk</h3>
-                    <p>Dedicated appointment booking prevents email chaos and protects faculty office hours with automated scheduling.</p>
-                </article>
-
-                <!-- 5. Academic Performance -->
-                <article class="q-tile tile-span-2 reveal" style="--d:0.32s;">
-                    <div class="q-tile-icon">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                            <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
-                        </svg>
-                    </div>
-                    <h3>Performance Telemetry</h3>
-                    <p>Departmental marks distribution and automated GPA computation rendered via clinical vector graphs.</p>
-                    <div class="q-tile-visual">
-                        <div class="tele-chart-bars">
-                            <span class="tele-bar" style="height:45%;"></span>
-                            <span class="tele-bar" style="height:65%;"></span>
-                            <span class="tele-bar" style="height:55%;"></span>
-                            <span class="tele-bar" style="height:80%;"></span>
-                            <span class="tele-bar" style="height:92%;"></span>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- 6. Project Mentorship -->
-                <article class="q-tile tile-span-2 reveal" style="--d:0.4s;">
-                    <div class="q-tile-icon">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                            <path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                        </svg>
-                    </div>
-                    <h3>Capstone Mentorship</h3>
-                    <p>Faculty-guided student project incubators with milestone trackers, supervisor approvals, and deliverable reviews.</p>
-                </article>
-
-                <!-- 7. Official Announcements -->
-                <article class="q-tile tile-span-2 reveal" style="--d:0.48s;">
-                    <div class="q-tile-icon">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                            <path d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/>
-                        </svg>
-                    </div>
-                    <h3>Departmental Bulletins</h3>
-                    <p>Broadcast circulars with image notices and role-targeted dissemination for examinations and symposiums.</p>
-                </article>
-
-                <!-- 8. Digital Campus Pass (Prussian Card) -->
-                <article class="q-tile q-tile-prussian tile-span-2 reveal" style="--d:0.56s;">
-                    <div class="q-tile-icon">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
-                            <path d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/>
-                        </svg>
-                    </div>
-                    <h3>Digital ID Pass</h3>
-                    <p>Encrypted QR credential with roll number and program metadata, ready for instant PDF lanyard rendering.</p>
-                </article>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================= HOW IT WORKS: Architectural Flow ================= -->
-    <section class="section section-workflow" id="how-it-works">
-        <div class="container wf-grid">
-            <div class="reveal">
-                <span class="section-tag">Campus Deployment</span>
-                <h2 class="section-heading">Frictionless onboarding in three steps</h2>
-                <p class="section-subtext">No cumbersome enterprise procurement cycles or complex server configurations. AcadNexus deploys natively for university departments.</p>
-                <div style="margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap;">
-                    <a href="faculty/register.php" class="btn btn-prussian">Register Faculty Account</a>
-                    <a href="student/register.php" class="btn btn-glaze">Register Student</a>
-                </div>
-            </div>
-
-            <div class="wf-steps">
-                <div class="wf-step reveal" style="--d:0s;">
-                    <div class="wf-step-idx">01</div>
-                    <div>
-                        <h3>Institutional Registry</h3>
-                        <p>Authenticate with your verified university department and institutional credentials for role validation.</p>
-                    </div>
-                </div>
-
-                <div class="wf-step reveal" style="--d:0.1s;">
-                    <div class="wf-step-idx">02</div>
-                    <div>
-                        <h3>Course Allocation & Syllabus Sync</h3>
-                        <p>Faculty link assigned lecture cohorts, configure grade weights, and publish syllabus assets seamlessly.</p>
-                    </div>
-                </div>
-
-                <div class="wf-step reveal" style="--d:0.2s;">
-                    <div class="wf-step-idx">03</div>
-                    <div>
-                        <h3>Continuous Telemetry & Auditing</h3>
-                        <p>Track student submissions, audit attendance compliance, and log marks directly into department records.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================= DUAL ROLE WORKSPACES ================= -->
-    <section class="section" id="roles">
-        <div class="container">
-            <div class="section-header reveal">
-                <span class="section-tag">Role-Based Experience</span>
-                <h2 class="section-heading">Dedicated workspaces for academic staff and scholars</h2>
-                <p class="section-subtext">Tailored tools designed specifically for faculty management workflows and student learning telemetry.</p>
-            </div>
-
-            <div class="reveal">
-                <div class="role-switch-nav" role="tablist" aria-label="Select role workspace">
-                    <button class="role-tab-btn" role="tab" id="tab-faculty" aria-selected="true" aria-controls="panel-faculty" data-target="panel-faculty">Faculty Workspace</button>
-                    <button class="role-tab-btn" role="tab" id="tab-student" aria-selected="false" aria-controls="panel-student" data-target="panel-student">Student Portal</button>
-                </div>
-
-                <!-- Faculty Workspace Panel -->
-                <div class="workspace-panel active" id="panel-faculty" role="tabpanel" aria-labelledby="tab-faculty">
-                    <div class="ws-body">
-                        <h3>Faculty Governance Hub</h3>
-                        <p>Designed for university professors, lecturers, and teaching assistants to conduct academic operations without administrative friction.</p>
-                        
-                        <ul class="ws-checklist">
+                        <h3 class="portal-title">Student Portal</h3>
+                        <p class="portal-desc">Access courses, assignments, attendance, results, projects and academic resources from one workspace.</p>
+                        <ul class="portal-list">
                             <li>
-                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                Course cohort roster management and syllabus deployment
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Academic Dashboard
                             </li>
                             <li>
-                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                Assignment creation with dual-action inline viewing and direct download
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Courses &amp; Materials
                             </li>
                             <li>
-                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                Instant session attendance marking and statutory deficit calculation
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Attendance &amp; Results
                             </li>
                             <li>
-                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                Office hours advisory management with one-click status locking
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Assignments
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Project Management
                             </li>
                         </ul>
+                        <a href="login.php" class="btn btn-charcoal">
+                            Access Student Portal
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                                <polyline points="12 5 19 12 12 19"/>
+                            </svg>
+                        </a>
+                    </article>
 
-                        <div class="ws-actions">
-                            <a href="login.php" class="btn btn-teal">Sign in as Faculty</a>
-                            <a href="faculty/register.php" class="btn btn-outline-prussian">Faculty Registration</a>
+                    <!-- Faculty Portal -->
+                    <article class="portal-card reveal">
+                        <div class="portal-icon-box" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="3" width="20" height="14" rx="2"/>
+                                <line x1="8" y1="21" x2="16" y2="21"/>
+                                <line x1="12" y1="17" x2="12" y2="21"/>
+                            </svg>
                         </div>
-                    </div>
-
-                    <div class="ws-aside" aria-hidden="true">
-                        <div class="ws-tele-pill">
-                            <div>
-                                <strong>Submissions Ready For Review</strong>
-                                <small>Operating Systems • Section A</small>
-                            </div>
-                            <span class="c-status-chip chip-teal">12 Pending</span>
-                        </div>
-
-                        <div class="ws-tele-pill">
-                            <div>
-                                <strong>Daily Attendance Sheet</strong>
-                                <small>Database Systems • Lecture 18</small>
-                            </div>
-                            <span class="c-status-chip chip-sky">Recorded</span>
-                        </div>
-
-                        <div class="ws-tele-pill">
-                            <div>
-                                <strong>Advisory Appointments</strong>
-                                <small>Research Mentorship</small>
-                            </div>
-                            <span class="c-status-chip chip-amber">2 Scheduled</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Student Workspace Panel -->
-                <div class="workspace-panel" id="panel-student" role="tabpanel" aria-labelledby="tab-student">
-                    <div class="ws-body">
-                        <h3>Student Academic Dashboard</h3>
-                        <p>A clean, transparent view of your semester's progress, upcoming milestones, and direct communication channels with your instructors.</p>
-                        
-                        <ul class="ws-checklist">
+                        <h3 class="portal-title">Faculty Portal</h3>
+                        <p class="portal-desc">Manage courses, students, assignments, academic evaluations and project supervision.</p>
+                        <ul class="portal-list">
                             <li>
-                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                One-click syllabus access and curated course reference libraries
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Faculty Dashboard
                             </li>
                             <li>
-                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                Timestamped homework and project deliverable submission
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Course Management
                             </li>
                             <li>
-                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                Continuous attendance tracking with shortage alerts before 75%
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Attendance Management
                             </li>
                             <li>
-                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                Digital student lanyard pass with verification QR and PDF export
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Assignment Management
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Student Evaluation
                             </li>
                         </ul>
+                        <a href="login.php" class="btn btn-charcoal">
+                            Access Faculty Portal
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                                <polyline points="12 5 19 12 12 19"/>
+                            </svg>
+                        </a>
+                    </article>
 
-                        <div class="ws-actions">
-                            <a href="login.php" class="btn btn-teal">Sign in as Student</a>
-                            <a href="student/register.php" class="btn btn-outline-prussian">Student Registration</a>
+                    <!-- Admin Portal (Burgundy + Cream) -->
+                    <article class="portal-card portal-card--admin reveal">
+                        <div class="portal-icon-box" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                <circle cx="12" cy="11" r="2.5"/>
+                            </svg>
                         </div>
-                    </div>
+                        <h3 class="portal-title">Admin Portal</h3>
+                        <p class="portal-desc">Manage university operations, academic records, users and institutional activities.</p>
+                        <ul class="portal-list">
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Admin Dashboard
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                User Management
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Academic Management
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Reports &amp; Analytics
+                            </li>
+                            <li>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                System Administration
+                            </li>
+                        </ul>
+                        <a href="login.php" class="btn btn-admin">
+                            Access Admin Portal
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="5" y1="12" x2="19" y2="12"/>
+                                <polyline points="12 5 19 12 12 19"/>
+                            </svg>
+                        </a>
+                    </article>
+                </div>
+            </div>
+        </section>
 
-                    <div class="ws-aside" aria-hidden="true">
-                        <div class="ws-tele-pill">
-                            <div>
-                                <strong>Upcoming Assignment</strong>
-                                <small>ER Model Specification</small>
-                            </div>
-                            <span class="c-status-chip chip-amber">Due Tomorrow</span>
+        <!-- 4. Platform Features Section -->
+        <section class="section features-section" id="features">
+            <div class="container">
+                <div class="section-header reveal">
+                    <h2 class="section-title">Everything Your University Needs</h2>
+                    <p class="section-subtitle">A centralized platform designed to simplify academic and administrative workflows.</p>
+                </div>
+
+                <div class="features-grid">
+                    <article class="feature-card reveal">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                         </div>
+                        <h3 class="feature-title">Course Management</h3>
+                        <p class="feature-desc">Organize courses, syllabi, and academic materials across departments.</p>
+                    </article>
 
-                        <div class="ws-tele-pill">
-                            <div>
-                                <strong>Semester Attendance</strong>
-                                <small>Safe above 75% threshold</small>
-                            </div>
-                            <span class="c-status-chip chip-teal">86% Safe</span>
+                    <article class="feature-card reveal">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg>
                         </div>
+                        <h3 class="feature-title">Attendance Tracking</h3>
+                        <p class="feature-desc">Record and monitor student attendance accurately per course session.</p>
+                    </article>
 
-                        <div class="ws-tele-pill">
-                            <div>
-                                <strong>Published Exam Grade</strong>
-                                <small>Software Engineering Mid-term</small>
-                            </div>
-                            <span class="c-status-chip chip-sky">Grade: A-</span>
+                    <article class="feature-card reveal">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        </div>
+                        <h3 class="feature-title">Assignment Management</h3>
+                        <p class="feature-desc">Publish assignments, collect student submissions, and manage deadlines.</p>
+                    </article>
+
+                    <article class="feature-card reveal">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                        </div>
+                        <h3 class="feature-title">Project Supervision</h3>
+                        <p class="feature-desc">Coordinate academic projects, milestones, and faculty mentorship.</p>
+                    </article>
+
+                    <article class="feature-card reveal">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+                        </div>
+                        <h3 class="feature-title">Academic Results</h3>
+                        <p class="feature-desc">Evaluate student performance and publish verified semester results.</p>
+                    </article>
+
+                    <article class="feature-card reveal">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        </div>
+                        <h3 class="feature-title">Notifications</h3>
+                        <p class="feature-desc">Deliver timely academic updates, circulars, and deadline alerts.</p>
+                    </article>
+
+                    <article class="feature-card reveal">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <h3 class="feature-title">Faculty Coordination</h3>
+                        <p class="feature-desc">Align teaching schedules, course allocations, and student advising.</p>
+                    </article>
+
+                    <article class="feature-card reveal">
+                        <div class="feature-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        </div>
+                        <h3 class="feature-title">Reports &amp; Analytics</h3>
+                        <p class="feature-desc">Generate structured institutional reports for academic oversight.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. About AcadNexus Section -->
+        <section class="section about-section" id="about">
+            <div class="container about-grid">
+                <div class="about-visual reveal">
+                    <svg viewBox="0 0 520 360" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Connected University Systems Diagram">
+                        <rect width="520" height="360" rx="16" fill="#F8F5EF"/>
+                        <circle cx="260" cy="180" r="54" fill="#252525" stroke="#C65D21" stroke-width="3"/>
+                        <text x="260" y="176" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="700">AcadNexus</text>
+                        <text x="260" y="195" text-anchor="middle" fill="#F28C38" font-family="Inter, sans-serif" font-size="10" font-weight="600">CORE ERP</text>
+
+                        <!-- Connecting Lines -->
+                        <line x1="210" y1="150" x2="110" y2="90" stroke="#C65D21" stroke-width="2" stroke-dasharray="5 5"/>
+                        <line x1="310" y1="150" x2="410" y2="90" stroke="#C65D21" stroke-width="2" stroke-dasharray="5 5"/>
+                        <line x1="210" y1="210" x2="110" y2="270" stroke="#701C35" stroke-width="2" stroke-dasharray="5 5"/>
+                        <line x1="310" y1="210" x2="410" y2="270" stroke="#C65D21" stroke-width="2" stroke-dasharray="5 5"/>
+
+                        <!-- Node 1: Students -->
+                        <rect x="34" y="54" width="144" height="58" rx="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1.5"/>
+                        <text x="106" y="88" text-anchor="middle" fill="#242424" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Student Portal</text>
+
+                        <!-- Node 2: Faculty -->
+                        <rect x="342" y="54" width="144" height="58" rx="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1.5"/>
+                        <text x="414" y="88" text-anchor="middle" fill="#242424" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Faculty Portal</text>
+
+                        <!-- Node 3: Admin -->
+                        <rect x="34" y="248" width="144" height="58" rx="12" fill="#FFF4E3" stroke="#701C35" stroke-opacity="0.35" stroke-width="1.5"/>
+                        <text x="106" y="282" text-anchor="middle" fill="#4D1224" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Admin Portal</text>
+
+                        <!-- Node 4: Records -->
+                        <rect x="342" y="248" width="144" height="58" rx="12" fill="#FFFFFF" stroke="#E4DED4" stroke-width="1.5"/>
+                        <text x="414" y="282" text-anchor="middle" fill="#242424" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Academic Records</text>
+                    </svg>
+                </div>
+
+                <div class="about-content reveal">
+                    <h2 class="section-title">About AcadNexus</h2>
+                    <p class="about-text">
+                        AcadNexus is a centralized university ERP system designed to connect students, faculty and administrators within a secure and organized digital environment.
+                    </p>
+                    <ul class="about-highlights">
+                        <li>
+                            <span class="dot" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                            Centralized academic management
+                        </li>
+                        <li>
+                            <span class="dot" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                            Role-based access
+                        </li>
+                        <li>
+                            <span class="dot" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                            Organized academic information
+                        </li>
+                        <li>
+                            <span class="dot" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                            Streamlined communication
+                        </li>
+                        <li>
+                            <span class="dot" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                            </span>
+                            Secure university workflows
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Call-to-Action Section -->
+        <section class="cta-section">
+            <div class="container">
+                <div class="cta-box reveal">
+                    <div class="cta-inner">
+                        <h2 class="cta-title">Ready to Access AcadNexus?</h2>
+                        <p class="cta-desc">Choose your university portal and experience a connected academic ecosystem.</p>
+                        <div class="cta-actions">
+                            <a href="login.php" class="btn btn-primary">
+                                Get Started
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                    <polyline points="12 5 19 12 12 19"/>
+                                </svg>
+                            </a>
+                            <a href="#portals" class="btn btn-outline-light">Explore Portals</a>
                         </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
-
-    <!-- ================= CLINICAL QUARTZ CTA ================= -->
-    <section class="cta-section">
-        <div class="container">
-            <div class="cta-quartz-box reveal">
-                <div>
-                    <h2>Elevate Your Institution's Academic Workflow.</h2>
-                    <p>Experience the certainty and elegance of a clinical-grade academic hub. Built specifically for universities, verified by faculty, and loved by students.</p>
-                </div>
-                <div class="cta-btn-group">
-                    <a href="student/register.php" class="btn btn-teal">Create Student Account</a>
-                    <a href="faculty/register.php" class="btn btn-outline-prussian">Faculty Onboarding</a>
-                    <a href="login.php" class="btn btn-glaze">Existing Portal Sign In</a>
-                </div>
-            </div>
-        </div>
-    </section>
+        </section>
     </main>
 
-    <!-- ================= UNIVERSITY FOOTER ================= -->
-    <footer class="footer">
+    <!-- 7. Professional Footer -->
+    <footer class="site-footer">
         <div class="container">
             <div class="footer-grid">
-                <div class="footer-brand-col">
-                    <a href="index.php" class="brand">
-                        <span class="brand-gem">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                                <path d="M12 14l9-5-9-5-9 5 9 5z"/>
-                                <path d="M12 14l6.16-3.42a12.08 12.08 0 01.67 6.48A11.95 11.95 0 0112 20.05a11.95 11.95 0 01-6.82-3 12.08 12.08 0 01.66-6.48L12 14z"/>
+                <div class="footer-brand">
+                    <a href="#home" class="brand" aria-label="AcadNexus Home">
+                        <span class="brand-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F28C38" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                             </svg>
                         </span>
-                        <span class="brand-name" style="color:#ffffff;">AcadNexus</span>
+                        <span class="brand-text">
+                            <span class="brand-name">AcadNexus</span>
+                            <span class="brand-sub">University ERP</span>
+                        </span>
                     </a>
-                    <p>Clinical Quartz Academic Telemetry & Governance Suite. Standardizing higher education workflows with clinical precision.</p>
+                    <p class="footer-desc">
+                        Unified University Enterprise Resource Planning System connecting students, faculty, and administration.
+                    </p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#portals">Portals</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Portals</h4>
+                    <ul class="footer-links">
+                        <li><a href="login.php">Student Portal</a></li>
+                        <li><a href="login.php">Faculty Portal</a></li>
+                        <li><a href="login.php">Admin Portal</a></li>
+                    </ul>
                 </div>
 
                 <div class="footer-col">
                     <h4>Platform</h4>
-                    <ul>
-                        <li><a href="#home">Executive Overview</a></li>
-                        <li><a href="#features">Governance Suite</a></li>
-                        <li><a href="#how-it-works">Architecture</a></li>
-                        <li><a href="#roles">Faculty & Student Hubs</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Access Portals</h4>
-                    <ul>
-                        <li><a href="login.php">Institutional Login</a></li>
-                        <li><a href="student/register.php">Student Registration</a></li>
-                        <li><a href="faculty/register.php">Faculty Registration</a></li>
-                        <li><a href="login.php">Administrative Console</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Governance</h4>
-                    <ul>
-                        <li><a href="#">Academic Ethics</a></li>
-                        <li><a href="#">Security & Encryption</a></li>
-                        <li><a href="#">Statutory Quorum Rules</a></li>
-                        <li><a href="#">Help & IT Support</a></li>
-                    </ul>
+                    <p class="footer-info">
+                        Role-based academic governance, coursework management, and institutional administration in one unified system.
+                    </p>
                 </div>
             </div>
 
             <div class="footer-bottom">
-                <span>&copy; <?php echo date('Y'); ?> AcadNexus Academic Hub. Steel Prussian & Clinical Quartz Architecture.</span>
-                <span>High-Trust University Software</span>
+                <span>&copy; <?php echo date('Y'); ?> AcadNexus. All rights reserved.</span>
+                <span>University Enterprise Resource Planning System</span>
             </div>
         </div>
     </footer>
 
-    <!-- Back to top floating button -->
-    <button class="to-top" id="toTop" aria-label="Back to top">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 19V5M5 12l7-7 7 7"/>
-        </svg>
-    </button>
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Bottom Navigation">
+        <a href="#home" class="bottom-nav-item active" data-section="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
+            </svg>
+            <span>Home</span>
+        </a>
+        <a href="#portals" class="bottom-nav-item" data-section="portals">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                <rect x="14" y="14" width="7" height="7" rx="1"/>
+                <rect x="3" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Portals</span>
+        </a>
+        <a href="#features" class="bottom-nav-item" data-section="features">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                <polyline points="2 17 12 22 22 17"/>
+                <polyline points="2 12 12 17 22 12"/>
+            </svg>
+            <span>Features</span>
+        </a>
+        <a href="#about" class="bottom-nav-item" data-section="about">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span>About</span>
+        </a>
+        <a href="login.php" class="bottom-nav-item bottom-nav-item--cta">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+                <polyline points="10 17 15 12 10 7"/>
+                <line x1="15" y1="12" x2="3" y2="12"/>
+            </svg>
+            <span>Login</span>
+        </a>
+    </nav>
 
     <script>
-        // Drawer Mobile Navigation
-        const navToggle = document.getElementById('navToggle');
-        const navMenu = document.getElementById('navMenu');
-        if (navToggle && navMenu) {
-            navToggle.addEventListener('click', () => {
-                const open = navMenu.classList.toggle('open');
-                navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-            });
-            navMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-                navMenu.classList.remove('open');
-                navToggle.setAttribute('aria-expanded', 'false');
-            }));
-        }
+        (function () {
+            document.documentElement.classList.add('js-ready');
 
-        // Student / Faculty Workspace Tab Switcher
-        const roleTabs = document.querySelectorAll('.role-tab-btn');
-        roleTabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                roleTabs.forEach(t => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
-                document.querySelectorAll('.workspace-panel').forEach(p => {
-                    p.classList.toggle('active', p.id === tab.dataset.target);
-                });
-            });
-        });
+            const header = document.getElementById('siteHeader');
+            const desktopLinks = document.querySelectorAll('.nav-link');
+            const bottomNavLinks = document.querySelectorAll('.bottom-nav-item[data-section]');
+            const sections = document.querySelectorAll('section[id]');
 
-        // Scroll Progress & Navbar Elevation
-        const progressEl = document.getElementById('progress');
-        const navbarEl = document.getElementById('navbar');
-        const toTopBtn = document.getElementById('toTop');
-        let isTicking = false;
+            function updateActiveNav() {
+                const scrollPos = window.scrollY + 120;
+                if (header) {
+                    header.classList.toggle('scrolled', window.scrollY > 12);
+                }
 
-        function handleScrollTelemetry() {
-            const y = window.scrollY;
-            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-            if (progressEl) {
-                progressEl.style.transform = 'scaleX(' + (maxScroll > 0 ? Math.min(1, y / maxScroll) : 0) + ')';
-            }
-            if (navbarEl) {
-                navbarEl.classList.toggle('scrolled', y > 15);
-            }
-            if (toTopBtn) {
-                toTopBtn.classList.toggle('show', y > 600);
-            }
-            isTicking = false;
-        }
-
-        window.addEventListener('scroll', () => {
-            if (!isTicking) {
-                requestAnimationFrame(handleScrollTelemetry);
-                isTicking = true;
-            }
-        }, { passive: true });
-        handleScrollTelemetry();
-
-        if (toTopBtn) {
-            toTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-        }
-
-        // Intersection Observer Reveal Animations
-        const revealElements = document.querySelectorAll('.reveal');
-        if ('IntersectionObserver' in window) {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(e => {
-                    if (e.isIntersecting) {
-                        e.target.classList.add('in');
-                        observer.unobserve(e.target);
+                sections.forEach((section) => {
+                    const top = section.offsetTop;
+                    const height = section.offsetHeight;
+                    const id = section.getAttribute('id');
+                    if (scrollPos >= top && scrollPos < top + height) {
+                        desktopLinks.forEach((link) => {
+                            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+                        });
+                        bottomNavLinks.forEach((link) => {
+                            link.classList.toggle('active', link.getAttribute('data-section') === id);
+                        });
                     }
                 });
-            }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-            revealElements.forEach(el => observer.observe(el));
-        } else {
-            revealElements.forEach(el => el.classList.add('in'));
-        }
+            }
 
-        // Spotlight Glow on Bento Tiles
-        document.querySelectorAll('.q-tile').forEach(tile => {
-            tile.addEventListener('mousemove', (e) => {
-                const rect = tile.getBoundingClientRect();
-                tile.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-                tile.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-            });
-        });
+            window.addEventListener('scroll', updateActiveNav, { passive: true });
+            updateActiveNav();
+
+            const revealItems = document.querySelectorAll('.reveal');
+            if ('IntersectionObserver' in window) {
+                revealItems.forEach((el) => el.classList.add('is-pending'));
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.remove('is-pending');
+                            entry.target.classList.add('is-visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.05 });
+
+                revealItems.forEach((el) => observer.observe(el));
+            }
+        })();
     </script>
 </body>
 </html>

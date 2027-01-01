@@ -24,8 +24,12 @@ $cStmt = $pdo->prepare("
 $cStmt->execute([$facultyId]);
 $courses = $cStmt->fetchAll();
 
+$todayDate = date('Y-m-d');
 $selectedCourseId = (int)($_GET['course_id'] ?? ($courses[0]['id'] ?? 0));
-$selectedDate = $_GET['date'] ?? date('Y-m-d');
+$selectedDate = $_GET['date'] ?? $todayDate;
+if ($selectedDate > $todayDate) {
+    $selectedDate = $todayDate;
+}
 
 // Find active selected course details
 $selectedCourse = null;
@@ -50,11 +54,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit();
     }
 
-    // Validate date format
+    // Validate date format and prevent future dates
     $d = DateTime::createFromFormat('Y-m-d', $attDate);
     if (!$d || $d->format('Y-m-d') !== $attDate) {
         setToast('error', 'Invalid attendance date specified.');
         header("Location: attendance.php?course_id=$courseId");
+        exit();
+    }
+    if ($attDate > $todayDate) {
+        setToast('error', 'Cannot mark attendance for a future date.');
+        header("Location: attendance.php?course_id=$courseId&date=$todayDate");
         exit();
     }
 
@@ -626,7 +635,7 @@ require_once __DIR__ . '/../includes/header.php';
 
             <div>
                 <label class="fatt-field-label">Attendance Registry Date *</label>
-                <input type="date" name="date" class="fatt-input" value="<?php echo htmlspecialchars($selectedDate); ?>" onchange="this.form.submit()">
+                <input type="date" name="date" class="fatt-input" max="<?php echo $todayDate; ?>" value="<?php echo htmlspecialchars($selectedDate); ?>" onchange="this.form.submit()">
             </div>
 
             <div>

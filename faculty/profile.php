@@ -155,8 +155,26 @@ $phoneDisplay   = !empty($faculty['phone']) ? $faculty['phone'] : '';
 // Experience visual metric ring (capped at 30 years for 100%)
 $expPercent = max(0, min(100, round(($experienceYrs / 30) * 100)));
 
-$hasAvatar = !empty($faculty['avatar']) && file_exists(__DIR__ . '/../' . ltrim($faculty['avatar'], '/'));
-$avatarUrl = $hasAvatar ? ('../' . ltrim($faculty['avatar'], '/')) : '';
+$avatarRaw = trim((string)($faculty['avatar'] ?? ''));
+$hasAvatar = false;
+$avatarUrl = '';
+if ($avatarRaw !== '') {
+    if (preg_match('#^(https?://|data:image/)#i', $avatarRaw)) {
+        $hasAvatar = true;
+        $avatarUrl = $avatarRaw;
+    } else {
+        $rel = ltrim(str_replace(['\\', '../'], ['/', ''], $avatarRaw), '/');
+        $fullPath = __DIR__ . '/../' . $rel;
+        if (file_exists($fullPath) && is_readable($fullPath)) {
+            $mime = function_exists('mime_content_type') ? @mime_content_type($fullPath) : 'image/jpeg';
+            $data = @file_get_contents($fullPath);
+            if ($data !== false) {
+                $hasAvatar = true;
+                $avatarUrl = 'data:' . ($mime ?: 'image/jpeg') . ';base64,' . base64_encode($data);
+            }
+        }
+    }
+}
 
 // Real Scannable Faculty QR Code Payload & API URL
 $qrDataText = "AcadNexus Verified Faculty Pass\n" .

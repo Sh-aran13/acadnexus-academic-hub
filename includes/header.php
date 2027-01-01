@@ -22,40 +22,115 @@ $basePath = (strpos($_SERVER['PHP_SELF'], '/student/') !== false ||
     <title><?php echo isset($pageTitle) ? htmlspecialchars($pageTitle) . ' | AcadNexus' : 'AcadNexus – Unified Academic Hub'; ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Kelly+Slab&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
+        /* Ember Academic (Student & Faculty Default) */
         :root {
-            --primary: #0f172a;
-            --primary-light: #1e293b;
-            --secondary: #1e40af;
-            --accent: #2563eb;
-            --accent-gradient: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
-            --accent-glow: rgba(124, 58, 237, 0.25);
-            --bg-body: #f8fafc;
-            --bg-card: #ffffff;
-            --text-main: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --info: #06b6d4;
+            --primary: #C2410C;
+            --primary-hover: #9A3412;
+            --primary-light: #FFEDD5;
+            --primary-accent: #F97316;
+
+            --secondary: #263238;
+            --secondary-hover: #1C2529;
+
+            --sidebar-bg: #263238;
+            --sidebar-hover: #37474F;
+            --sidebar-active: #C2410C;
+            --sidebar-active-text: #FFFFFF;
+            --sidebar-text: #E2E8F0;
+            --sidebar-muted: #B0BEC5;
+
+            --page-bg: #F7F4ED;
+            --surface-bg: #FFFFFF;
+            --surface-secondary: #EFEAE0;
+
+            --text-primary: #1F2937;
+            --text-secondary: #64748B;
+
+            --border-color: #DDD8CF;
+            --input-bg: #FFFFFF;
+            --input-border: #CBD5E1;
+
+            --gold-accent: #F97316;
+
+            /* Legacy variable aliases for seamless compatibility */
+            --accent: var(--primary);
+            --accent-gradient: linear-gradient(135deg, #C2410C 0%, #F97316 100%);
+            --accent-glow: rgba(194, 65, 12, 0.22);
+            --bg-body: var(--page-bg);
+            --bg-card: var(--surface-bg);
+            --text-main: var(--text-primary);
+            --text-muted: var(--text-secondary);
+
+            --success: #15803D;
+            --warning: #B45309;
+            --danger: #DC2626;
+            --info: #2563EB;
+
             --sidebar-width: 270px;
             --header-height: 70px;
-            --radius-lg: 16px;
+            --radius-sm: 8px;
             --radius-md: 12px;
-            --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.04);
-            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
-            --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+            --radius-lg: 18px;
+
+            --shadow-sm: 0 2px 8px rgba(38,50,56,0.06);
+            --shadow-md: 0 6px 20px rgba(38,50,56,0.10);
+            --shadow-lg: 0 20px 35px -10px rgba(38,50,56,0.14);
+        }
+
+        /* Burgundy Heritage (Admin) */
+        body.role-admin {
+            --primary: #6D1F35;
+            --primary-hover: #4A1424;
+            --primary-light: #F5E3E8;
+            --primary-accent: #8F3048;
+
+            --secondary: #4A1424;
+            --secondary-hover: #35101A;
+
+            --sidebar-bg: #6D1F35;
+            --sidebar-hover: #8F3048;
+            --sidebar-active: #FAF3E8;
+            --sidebar-active-text: #6D1F35;
+            --sidebar-text: #FAF3E8;
+            --sidebar-muted: #E8C9D2;
+
+            --page-bg: #FAF3E8;
+            --surface-bg: #FFFFFF;
+            --surface-secondary: #EDE2D3;
+
+            --text-primary: #292126;
+            --text-secondary: #6B5E62;
+
+            --border-color: #E2D5C8;
+            --input-bg: #FFFFFF;
+            --input-border: #D8C8C0;
+
+            --gold-accent: #B08946;
+
+            --accent-gradient: linear-gradient(135deg, #6D1F35 0%, #8F3048 100%);
+            --accent-glow: rgba(109, 31, 53, 0.22);
+            --shadow-sm: 0 2px 8px rgba(74,20,36,0.06);
+            --shadow-md: 0 6px 20px rgba(74,20,36,0.10);
+            --shadow-lg: 0 20px 35px -10px rgba(74,20,36,0.14);
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Poppins', 'Inter', sans-serif;
+        }
+
+        .brand-logo, .sidebar-brand-text {
+            font-family: 'Kelly Slab', 'Poppins', sans-serif;
         }
 
         html {
@@ -541,7 +616,7 @@ $basePath = (strpos($_SERVER['PHP_SELF'], '/student/') !== false ||
         }
     </style>
 </head>
-<body>
+<body class="role-<?php echo htmlspecialchars($currentRole); ?>">
 
 <div class="app-layout">
     <!-- Mobile Drawer Backdrop Overlay -->
@@ -601,6 +676,10 @@ $basePath = (strpos($_SERVER['PHP_SELF'], '/student/') !== false ||
                 <a href="<?php echo $basePath; ?>student/projects.php" class="nav-item <?php echo ($activeNav === 'projects') ? 'active' : ''; ?>">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
                     <span>Projects</span>
+                </a>
+                <a href="<?php echo $basePath; ?>student/my_team.php" class="nav-item <?php echo ($activeNav === 'my_team') ? 'active' : ''; ?>">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    <span>My Team</span>
                 </a>
                 <a href="<?php echo $basePath; ?>student/notifications.php" class="nav-item <?php echo ($activeNav === 'notifications') ? 'active' : ''; ?>">
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>

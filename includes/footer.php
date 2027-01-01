@@ -2,6 +2,7 @@
 // includes/footer.php
 ?>
         </main>
+        
     </div>
 </div>
 

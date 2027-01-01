@@ -18,7 +18,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
     $technologies = trim($_POST['technologies'] ?? '');
-    $advisorId = (int)($_POST['faculty_advisor_id'] ?? 0);
 
     if (empty($title) || empty($description)) {
         setToast('error', 'Project title and description are required.');
@@ -26,10 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $stmt = $pdo->prepare("
                 INSERT INTO projects (student_id, faculty_advisor_id, title, description, technologies, status, progress_percent)
-                VALUES (?, ?, ?, ?, ?, 'Proposed', 10)
+                VALUES (?, NULL, ?, ?, ?, 'Proposed', 0)
             ");
-            $stmt->execute([$studentId, ($advisorId > 0 ? $advisorId : null), $title, $description, $technologies]);
-            setToast('success', 'Academic project proposal submitted successfully!');
+            $stmt->execute([$studentId, $title, $description, $technologies]);
+            setToast('success', 'Academic project proposal submitted for Admin approval!');
             logActivity($userId, 'Created project proposal: ' . $title);
             header("Location: projects.php");
             exit();
@@ -38,9 +37,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
-
-// Fetch faculty dropdown
-$facList = $pdo->query("SELECT id, first_name, last_name FROM faculty_profiles ORDER BY first_name ASC")->fetchAll();
 
 // Fetch student's projects
 $pStmt = $pdo->prepare("
@@ -74,12 +70,12 @@ require_once __DIR__ . '/../includes/header.php';
 
 <style>
 .prj-hero {
-    background: linear-gradient(135deg, #065f46 0%, #047857 40%, #10b981 100%);
+    background: linear-gradient(135deg, #263238 0%, #1B252B 65%, #C2410C 100%);
     border-radius: 20px;
     padding: 30px 36px;
     color: #ffffff;
     margin-bottom: 28px;
-    box-shadow: 0 10px 30px rgba(4, 120, 87, 0.2);
+    box-shadow: 0 10px 30px rgba(38, 50, 56, 0.2);
     position: relative;
     overflow: hidden;
 }
@@ -300,16 +296,6 @@ require_once __DIR__ . '/../includes/header.php';
             <div class="prj-form-group">
                 <label>Technologies / Tools</label>
                 <input type="text" name="technologies" class="prj-form-input" placeholder="e.g. PHP 8, PostgreSQL, JavaScript, Chart.js">
-            </div>
-
-            <div class="prj-form-group">
-                <label>Faculty Advisor / Mentor</label>
-                <select name="faculty_advisor_id" class="prj-form-select">
-                    <option value="">-- Choose Mentor --</option>
-                    <?php foreach ($facList as $f): ?>
-                        <option value="<?php echo $f['id']; ?>">Prof. <?php echo htmlspecialchars($f['first_name'] . ' ' . $f['last_name']); ?></option>
-                    <?php endforeach; ?>
-                </select>
             </div>
 
             <div class="prj-form-group">

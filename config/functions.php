@@ -226,3 +226,174 @@ class Validator {
         return !empty($this->errors) ? reset($this->errors) : null;
     }
 }
+
+/**
+ * Normalize an academic/employee identifier: trim spaces, uppercase letters, preserve leading zeros.
+ */
+function normalizeAcademicId(string $id): string {
+    return strtoupper(trim($id));
+}
+
+/**
+ * Generate a cryptographically secure, unique AcadNexus code (e.g. AN8F29X4).
+ */
+function generateUniqueCode(PDO $pdo, int $maxRetries = 15): string {
+    $alphabet = '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+    $len = strlen($alphabet);
+    $stmt = $pdo->prepare('SELECT 1 FROM users WHERE unique_code = ? LIMIT 1');
+
+    for ($attempt = 0; $attempt < $maxRetries; $attempt++) {
+        $code = 'AN';
+        for ($i = 0; $i < 6; $i++) {
+            $code .= $alphabet[random_int(0, $len - 1)];
+        }
+        $stmt->execute([$code]);
+        if (!$stmt->fetchColumn()) {
+            return $code;
+        }
+    }
+    throw new RuntimeException('Unable to generate a unique AcadNexus code. Please try again.');
+}
+
+/**
+ * Generate a unique username from a role prefix and academic/employee identifier.
+ */
+function generateUniqueUsername(PDO $pdo, string $prefix, string $identifier): string {
+    $cleanId = preg_replace('/[^A-Za-z0-9_]/', '', strtoupper(trim($identifier)));
+    if ($cleanId === '') {
+        $cleanId = bin2hex(random_bytes(4));
+    }
+    $base = strtolower($prefix) . '_' . $cleanId;
+    $candidate = $base;
+    $stmt = $pdo->prepare('SELECT 1 FROM users WHERE username = ? LIMIT 1');
+
+    $suffix = 1;
+    while (true) {
+        $stmt->execute([$candidate]);
+        if (!$stmt->fetchColumn()) {
+            return $candidate;
+        }
+        $suffix++;
+        $candidate = $base . '_' . $suffix;
+    }
+}
+
+
+/**
+ * Recursively delete a directory and all files inside it (confined to uploads/).
+ */
+function deleteDirectoryRecursive(string $dir): void {
+    $uploadsRoot = realpath(__DIR__ . '/../uploads');
+    $targetReal  = realpath($dir);
+    if (!$uploadsRoot || !$targetReal || strpos($targetReal, $uploadsRoot) !== 0 || $targetReal === $uploadsRoot) {
+        return;
+    }
+    if (!is_dir($targetReal)) {
+        return;
+    }
+    $items = scandir($targetReal);
+    if ($items === false) {
+        return;
+    }
+    foreach ($items as $item) {
+        if ($item === '.' || $item === '..') {
+            continue;
+        }
+        $path = $targetReal . DIRECTORY_SEPARATOR . $item;
+        if (is_dir($path)) {
+            deleteDirectoryRecursive($path);
+        } else {
+            @unlink($path);
+        }
+    }
+    @rmdir($targetReal);
+}
+
+/**
+ * Delete all uploaded files and storage folders belonging to a user before deleting their account.
+ */
+function deleteUserStorageFiles(PDO $pdo, int $userId): void {
+    $uploadsRoot = realpath(__DIR__ . '/../uploads');
+    if (!$uploadsRoot) {
+        return;
+    }
+
+    $deleteFilePath = static function (?string $relPath) use ($uploadsRoot): void {
+        $relPath = trim((string)$relPath);
+        if ($relPath === '' || preg_match('#^https?://#i', $relPath)) {
+            return;
+        }
+        $clean = ltrim(str_replace(['\\', '../', '..\\'], ['/', '', ''], $relPath), '/');
+        if (strpos($clean, 'uploads/') === 0) {
+            $clean = substr($clean, 8);
+        }
+        $full = realpath($uploadsRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $clean));
+        if ($full && strpos($full, $uploadsRoot) === 0 && is_file($full)) {
+            @unlink($full);
+        }
+    };
+
+    $uStmt = $pdo->prepare('SELECT id, role, unique_code FROM users WHERE id = ? LIMIT 1');
+    $uStmt->execute([$userId]);
+    $userRow = $uStmt->fetch(PDO::FETCH_ASSOC);
+    if (!$userRow) {
+        return;
+    }
+
+    $role = $userRow['role'] ?? '';
+    if ($role === 'student') {
+        $spStmt = $pdo->prepare('
+            SELECT sp.id, sp.avatar, d.name AS dept_name
+            FROM student_profiles sp
+            LEFT JOIN departments d ON sp.department_id = d.id
+            WHERE sp.user_id = ? LIMIT 1
+        ');
+        $spStmt->execute([$userId]);
+        $sp = $spStmt->fetch(PDO::FETCH_ASSOC);
+        if ($sp) {
+            $deleteFilePath($sp['avatar'] ?? '');
+            $subStmt = $pdo->prepare('SELECT file_path FROM assignment_submissions WHERE student_id = ?');
+            $subStmt->execute([$sp['id']]);
+            foreach ($subStmt->fetchAll(PDO::FETCH_COLUMN) as $fp) {
+                $deleteFilePath($fp);
+            }
+            $cleanDept = preg_replace('/[^A-Za-z0-9\-\_ ]/', '', (string)($sp['dept_name'] ?? ''));
+            $cleanCode = preg_replace('/[^A-Za-z0-9\-\_]/', '', (string)($userRow['unique_code'] ?? ''));
+            if ($cleanDept !== '' && $cleanCode !== '') {
+                deleteDirectoryRecursive($uploadsRoot . DIRECTORY_SEPARATOR . 'student' . DIRECTORY_SEPARATOR . $cleanDept . DIRECTORY_SEPARATOR . $cleanCode);
+            }
+        }
+    } elseif ($role === 'faculty') {
+        $fpStmt = $pdo->prepare('
+            SELECT fp.id, fp.first_name, fp.last_name, fp.avatar, d.name AS dept_name
+            FROM faculty_profiles fp
+            LEFT JOIN departments d ON fp.department_id = d.id
+            WHERE fp.user_id = ? LIMIT 1
+        ');
+        $fpStmt->execute([$userId]);
+        $fp = $fpStmt->fetch(PDO::FETCH_ASSOC);
+        if ($fp) {
+            $deleteFilePath($fp['avatar'] ?? '');
+            foreach ([
+                'SELECT file_path FROM materials WHERE faculty_id = ?',
+                'SELECT attachment_path FROM assignments WHERE faculty_id = ?',
+                'SELECT attachment_path FROM announcements WHERE faculty_id = ?'
+            ] as $q) {
+                try {
+                    $s = $pdo->prepare($q);
+                    $s->execute([$fp['id']]);
+                    foreach ($s->fetchAll(PDO::FETCH_COLUMN) as $fileCol) {
+                        $deleteFilePath($fileCol);
+                    }
+                } catch (Throwable $e) {
+                    // Ignore if table/column differs
+                }
+            }
+            $cleanDept = preg_replace('/[^A-Za-z0-9\-\_ ]/', '', (string)($fp['dept_name'] ?? ''));
+            $cleanName = preg_replace('/[^A-Za-z0-9\-\_]/', '', trim(($fp['first_name'] ?? '') . ($fp['last_name'] ?? '')));
+            if ($cleanDept !== '' && $cleanName !== '') {
+                deleteDirectoryRecursive($uploadsRoot . DIRECTORY_SEPARATOR . 'faculty' . DIRECTORY_SEPARATOR . $cleanDept . DIRECTORY_SEPARATOR . $cleanName);
+            }
+        }
+    }
+}
